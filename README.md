@@ -21,7 +21,9 @@ The tests use the same in-process database.
    - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`: Project Settings > API.
    - `DATABASE_URL`: Project Settings > Database > Connection string (URI, session pooler).
 3. `npm run db:push` loads the migrations and the seed (`-- --reset` to start over).
-4. `npm run dev` now talks to Supabase.
+4. `npm run check:remote` runs the searches from `expected.json` against Supabase
+   through the public key, and checks that routes (with plates) are not readable.
+5. `npm run dev` now talks to Supabase.
 
 ## Where things are
 

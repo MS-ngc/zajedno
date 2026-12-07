@@ -154,3 +154,33 @@ describe('match_settings keeps the limits in one place', () => {
     expect(rows[0]).toMatchObject({ max_walk_m: 500, max_diff_min: 15, rw: 1000, rt: 30 })
   })
 })
+
+describe('access for the public API key (anon role)', () => {
+  async function asAnon<T>(sql: string): Promise<T[]> {
+    await db.exec('set role anon')
+    try {
+      return (await db.query<T>(sql)).rows
+    } finally {
+      await db.exec('reset role')
+    }
+  }
+
+  it('can read addresses for the search screen', async () => {
+    expect(await asAnon('select key, name from public.addresses')).toHaveLength(10)
+  })
+
+  it('can call match_routes and explain_routes', async () => {
+    expect(await asAnon(`select * from public.match_routes('o1', 'd1', 0, 450)`)).toHaveLength(3)
+    expect(await asAnon(`select * from public.explain_routes('o1', 'd1', 0, 450)`)).toHaveLength(14)
+  })
+
+  it('cannot read routes or stops directly (plates stay private)', async () => {
+    await expect(asAnon('select plate from public.routes')).rejects.toThrow(/permission denied/)
+    await expect(asAnon('select * from public.route_stops')).rejects.toThrow(/permission denied/)
+  })
+
+  it('cannot change or empty the tables', async () => {
+    await expect(asAnon(`delete from public.addresses`)).rejects.toThrow(/permission denied/)
+    await expect(asAnon('truncate public.addresses')).rejects.toThrow(/permission denied/)
+  })
+})
