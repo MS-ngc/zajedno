@@ -1,0 +1,63 @@
+-- Početni podaci iz prototipa (izmišljeni). Sheme: vidi SPEC-slice-1.md
+-- Vozači su tekstualna imena dok ne postoji prijava.
+
+insert into addresses (key, name, geog) values
+('o1', 'Trešnjevka, Ozaljska 20', st_makepoint(15.9545,45.801)::geography),
+('o2', 'Knežija, Heinzelova 30', st_makepoint(15.9985,45.8058)::geography),
+('o3', 'Jarun, Jarunska 10', st_makepoint(15.915,45.7845)::geography),
+('o4', 'Dubrava, Avenija Dubrava 50', st_makepoint(16.06,45.833)::geography),
+('o5', 'Sesvete, Zagrebačka 12', st_makepoint(16.112,45.83)::geography),
+('o6', 'Maksimir, Bukovačka 45', st_makepoint(16.02,45.82)::geography),
+('d1', 'Radnička cesta 80', st_makepoint(16.008,45.8)::geography),
+('d2', 'Ulica grada Vukovara 269', st_makepoint(15.988,45.7955)::geography),
+('d3', 'Avenija Dubrovnik 15', st_makepoint(15.993,45.779)::geography),
+('d4', 'Slavonska avenija 6', st_makepoint(16.025,45.803)::geography);
+
+insert into routes (id, owner_name, rating, rides, car, plate, days, dep_min, seats, price_cents, active) values
+('r1', 'Marija K.', 4.9, 112, 'Škoda Octavia, srebrna', 'ZG 4821-AB', '{0,1,2,3,4}', 445, 3, 250, true),
+('r2', 'Ivan P.', 4.7, 64, 'VW Golf, crni', 'ZG 1190-CD', '{0,1,2,3,4}', 460, 2, 200, true),
+('r3', 'Petra L.', 5, 9, 'Renault Clio, bijeli', 'ZG 7733-EF', '{0,1,2,3,4}', 500, 3, 250, true),
+('r4', 'Tomislav H.', 4.5, 41, 'Opel Astra, plavi', 'ZG 3052-GH', '{0,1,2,3,4}', 455, 2, 200, true),
+('r5', 'Ana B.', 4.8, 87, 'Hyundai i30, siva', 'ZG 6610-IJ', '{0,1,2,3,4}', 450, 3, 250, true),
+('r6', 'Luka M.', 4.8, 53, 'Toyota Yaris, crvena', 'ZG 2287-KL', '{0,1,2,3,4}', 435, 2, 200, true),
+('r7', 'Josip R.', 4.6, 38, 'Ford Focus, siva', 'ZG 9045-MN', '{0,1,2,3,4}', 410, 2, 300, true),
+('r8', 'Nikola Š.', 4.6, 29, 'Peugeot 308, bijeli', 'ZG 5518-OP', '{0,1,2,3,4}', 450, 3, 200, true),
+('r9', 'Maja D.', 4.9, 71, 'Kia Ceed, crna', 'ZG 8821-QR', '{0,1,2,3,4}', 465, 2, 200, true),
+('r10', 'Mario V.', 4.4, 17, 'Fiat Tipo, zeleni', 'ZG 4107-ST', '{0,1,2,3,4}', 480, 0, 200, true),
+('r11', 'Marta V.', 4.9, 58, 'Škoda Fabia, bijela', 'ZG 3399-UV', '{0,1,2,3,4}', 990, 3, 200, true),
+('r12', 'Davor S.', 4.7, 44, 'Seat Leon, siva', 'ZG 7172-WX', '{0,1,2,3,4}', 475, 2, 150, true),
+('r13', 'Filip T.', 4.8, 26, 'Mazda 3, crvena', 'ZG 2640-YZ', '{0,1,2,3,4}', 450, 1, 300, true),
+('r14', 'Sandra G.', 4.7, 35, 'Dacia Duster, smeđa', 'ZG 1984-AA', '{0,1,2,3,4}', 495, 3, 200, true);
+
+insert into route_stops (route_id, seq, name, geog, offset_min) values
+('r1', 0, 'Trešnjevački trg', st_makepoint(15.956,45.803)::geography, 0),
+('r1', 1, 'Savska / Importanne', st_makepoint(15.978,45.8035)::geography, 9),
+('r1', 2, 'Radnička cesta 70', st_makepoint(16.006,45.801)::geography, 20),
+('r2', 0, 'Ozaljska ulica', st_makepoint(15.95,45.801)::geography, 0),
+('r2', 1, 'Radnička cesta 100', st_makepoint(16.01,45.8005)::geography, 18),
+('r3', 0, 'Trešnjevački trg', st_makepoint(15.956,45.803)::geography, 0),
+('r3', 1, 'Radnička cesta 70', st_makepoint(16.006,45.801)::geography, 20),
+('r4', 0, 'Prilaz Gjure Deželića', st_makepoint(15.956,45.8055)::geography, 0),
+('r4', 1, 'Radnička cesta 100', st_makepoint(16.01,45.8005)::geography, 22),
+('r5', 0, 'Trešnjevački trg', st_makepoint(15.956,45.803)::geography, 0),
+('r5', 1, 'Ulica grada Vukovara 270', st_makepoint(15.9885,45.7958)::geography, 16),
+('r6', 0, 'Jarun – ulaz', st_makepoint(15.912,45.785)::geography, 0),
+('r6', 1, 'Most mladosti', st_makepoint(15.959,45.787)::geography, 10),
+('r6', 2, 'Avenija Dubrovnik 10', st_makepoint(15.9925,45.7795)::geography, 16),
+('r7', 0, 'Sesvete – kolodvor', st_makepoint(16.1125,45.8305)::geography, 0),
+('r7', 1, 'Dubrava – tržnica', st_makepoint(16.061,45.8325)::geography, 12),
+('r7', 2, 'Radnička cesta 90', st_makepoint(16.009,45.8005)::geography, 30),
+('r8', 0, 'Dubrava – tržnica', st_makepoint(16.061,45.8325)::geography, 0),
+('r8', 1, 'Slavonska avenija 8', st_makepoint(16.0255,45.8025)::geography, 14),
+('r9', 0, 'Maksimir – Bukovačka', st_makepoint(16.0195,45.8205)::geography, 0),
+('r9', 1, 'Ulica grada Vukovara 270', st_makepoint(15.9885,45.7958)::geography, 22),
+('r10', 0, 'Knežija – tramvaj', st_makepoint(15.9975,45.8052)::geography, 0),
+('r10', 1, 'Radnička cesta 80', st_makepoint(16.008,45.8)::geography, 14),
+('r11', 0, 'Radnička cesta 100', st_makepoint(16.01,45.8005)::geography, 0),
+('r11', 1, 'Trešnjevački trg', st_makepoint(15.956,45.803)::geography, 20),
+('r12', 0, 'Heinzelova 40', st_makepoint(15.9992,45.8065)::geography, 0),
+('r12', 1, 'Radnička cesta 90', st_makepoint(16.009,45.8005)::geography, 14),
+('r13', 0, 'Ozaljska 38', st_makepoint(15.9535,45.802)::geography, 0),
+('r13', 1, 'Radnička cesta 60', st_makepoint(16.005,45.8002)::geography, 18),
+('r14', 0, 'Heinzelova 22', st_makepoint(15.998,45.8052)::geography, 0),
+('r14', 1, 'Radnička cesta 80', st_makepoint(16.008,45.8)::geography, 14);

@@ -1,0 +1,484 @@
+<title>Zajedno</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Identitet: dubokoplava (tramvajska plava Zagreba) kao marka, jantarni signal samo za "najbolje" i točke; Bricolage Grotesque za naslove i brojeve, Figtree za tekst */
+:root{--bg:#E6EBF0;--panel:#ffffff;--phone:#F3F5F9;--surface:#ffffff;--ink:#0E2233;--ink2:#55677A;--ink3:#8696A7;--line:#E1E7EE;--fill:#E8EDF3;--btn:#12456B;--btnink:#ffffff;--soft:#DCE8F3;--signal:#F6B01E;--signalink:#3A2A00;--bezel:#0E2233;--err:#B3261E;--ok:#1B7F4B;--shadow:0 1px 2px rgba(14,34,51,.06),0 4px 14px rgba(14,34,51,.05);--font:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;--disp:'Bricolage Grotesque','Figtree',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070E15;--panel:#0F1A26;--phone:#0C1722;--surface:#14232F;--ink:#EAF1F7;--ink2:#9FB1C2;--ink3:#6F8396;--line:#223445;--fill:#1B2D3E;--btn:#8FC3EE;--btnink:#08202F;--soft:#173247;--signal:#F6B01E;--signalink:#3A2A00;--bezel:#000;--err:#F2B8B5;--ok:#7FD1A0;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#070E15;--panel:#0F1A26;--phone:#0C1722;--surface:#14232F;--ink:#EAF1F7;--ink2:#9FB1C2;--ink3:#6F8396;--line:#223445;--fill:#1B2D3E;--btn:#8FC3EE;--btnink:#08202F;--soft:#173247;--signal:#F6B01E;--signalink:#3A2A00;--bezel:#000;--err:#F2B8B5;--ok:#7FD1A0;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.4;font-variant-numeric:tabular-nums;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{display:flex;gap:40px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+.phoneWrap{width:calc(410px*var(--s,1));height:calc(864px*var(--s,1));flex:none}
+.phone{width:410px;height:864px;border:10px solid var(--bezel);border-radius:46px;background:var(--phone);overflow:hidden;transform:scale(var(--s,1));transform-origin:top left;display:flex;flex-direction:column;position:relative}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column}
+.brandbar{display:flex;align-items:center;gap:8px;padding:16px 16px 4px;font-family:var(--disp);font-weight:700;font-size:19px;color:var(--btn);letter-spacing:-.01em}
+.appbar{display:flex;align-items:center;gap:8px;padding:14px 16px 8px;min-height:60px}
+.appbar h1{font-family:var(--disp);font-size:25px;line-height:1.15;letter-spacing:-.015em;margin:0;font-weight:700;flex:1;min-width:0}
+.appbar .sub{font-family:var(--font);font-size:13px;color:var(--ink2);font-weight:500;display:block;margin-top:3px;letter-spacing:0}
+.ib{width:40px;height:40px;border-radius:12px;border:0;background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center;flex:none}
+.body{flex:1;min-height:0;overflow:auto;padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.foot{padding:12px 16px 18px;background:var(--phone);box-shadow:0 -1px 0 var(--line);display:flex;flex-direction:column;gap:8px}
+.btn{height:52px;width:100%;border-radius:16px;border:0;background:var(--btn);color:var(--btnink);font-weight:700;font-size:16px;letter-spacing:.005em}
+.btn.sec{background:var(--surface);color:var(--btn);box-shadow:inset 0 0 0 1.5px var(--btn)}
+.btn:focus-visible,.ib:focus-visible,.card:focus-visible,.seg button:focus-visible,select:focus-visible,input:focus-visible,.chip:focus-visible{outline:2px solid var(--btn);outline-offset:2px}
+.seg{display:flex;background:var(--fill);border-radius:16px;padding:4px;margin:8px 16px 4px}
+.seg button{flex:1;height:40px;border:0;border-radius:12px;background:transparent;color:var(--ink2);font-weight:700;font-size:14px}
+.seg button.on{background:var(--surface);color:var(--btn);box-shadow:var(--shadow)}
+.card{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
+button.card{cursor:pointer;font:inherit;color:inherit}
+.row{display:flex;align-items:center;gap:10px;min-width:0}
+.grow{flex:1;min-width:0}
+.av{width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--btn);display:grid;place-items:center;font-family:var(--disp);font-weight:700;font-size:18px;flex:none}
+.name{font-weight:700}
+.muted{color:var(--ink2);font-size:13px}
+.price{font-family:var(--disp);font-weight:700;font-size:21px;text-align:right;letter-spacing:-.01em}
+.price small{display:block;font-family:var(--font);font-weight:500;font-size:12px;color:var(--ink2);letter-spacing:0}
+.meta{display:flex;flex-direction:column;gap:7px;font-size:14px}
+.meta div{display:flex;gap:9px;align-items:center}
+.meta svg{flex:none;color:var(--btn)}
+.pill{display:inline-block;background:var(--signal);color:var(--signalink);font-size:12px;font-weight:700;border-radius:999px;padding:4px 11px;align-self:flex-start}
+.pill.o{background:var(--soft);color:var(--btn)}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink2);font-weight:600}
+.in{height:52px;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:0 14px;font-size:16px;color:var(--ink);width:100%;box-shadow:var(--shadow)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sw{width:50px;height:30px;border-radius:999px;border:0;background:var(--line);position:relative;flex:none;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--surface);transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw.on{background:var(--btn)}
+.sw.on::after{left:23px;background:var(--btnink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:42px;min-width:48px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:14px}
+.chip.on{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.stepper{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:18px;padding:6px}
+.stepper b{font-family:var(--disp);font-size:24px}
+.stepper button{width:44px;height:44px;border-radius:12px;border:0;background:var(--soft);color:var(--btn);font-size:24px;line-height:1;font-weight:600}
+.err{color:var(--err);font-size:13px;font-weight:600}
+.ok{color:var(--ok)}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:24px}
+.empty .ico{width:72px;height:72px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--btn)}
+.empty h2{margin:0;font-family:var(--disp);font-size:24px;letter-spacing:-.015em}
+.empty p{margin:0;color:var(--ink2);max-width:28ch}
+.tl{display:flex;flex-direction:column}
+.tl div{display:flex;gap:12px;align-items:flex-start;padding-bottom:14px;position:relative;color:var(--ink3);font-size:14px}
+.tl div::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--line);flex:none;margin-top:4px;background:var(--phone);z-index:1}
+.tl div::after{content:"";position:absolute;left:5px;top:18px;bottom:-4px;width:2px;background:var(--line)}
+.tl div:last-child::after{display:none}
+.tl div.done{color:var(--ink)}
+.tl div.done::before{background:var(--btn);border-color:var(--btn)}
+.tl div.now{color:var(--ink);font-weight:700}
+.tl div.now::before{background:var(--signal);border-color:var(--btn)}
+.stars{display:flex;gap:6px;justify-content:center}
+.stars button{background:none;border:0;font-size:42px;line-height:1;color:var(--line);padding:2px}
+.stars button.on{color:var(--signal)}
+.toast{position:absolute;left:16px;right:16px;bottom:88px;background:var(--ink);color:var(--phone);padding:12px 14px;border-radius:14px;font-size:14px;font-weight:600;z-index:5}
+.step{font-size:12px;color:var(--ink2);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--btn);border-radius:6px}
+.sum{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.sum:last-child{border:0}.sum span:first-child{color:var(--ink2)}.sum span:last-child{text-align:right;font-weight:700}
+.pick{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--surface);width:100%;text-align:left}
+.pick.on{border-color:var(--btn);box-shadow:inset 0 0 0 1px var(--btn);background:var(--soft)}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;background:var(--surface)}.pick.on .dot{border:6px solid var(--btn)}
+.map{width:100%;height:auto;border:1px solid var(--line);border-radius:18px;background:var(--soft);display:block}
+.panel{width:360px;max-width:100%;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:18px}
+.panel h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:0 0 8px;font-weight:700}
+.panel h1{font-family:var(--disp);font-size:22px;margin:0 0 4px}
+.panel p{margin:0;color:var(--ink2);font-size:14px}
+.panel ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.pb{display:flex;gap:8px;flex-wrap:wrap}
+.pb button{height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;font-weight:700;font-size:14px}
+.pb button.p{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+details summary{cursor:pointer;font-size:14px;font-weight:700}
+.logt{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.logt td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}
+.logt td:first-child{white-space:nowrap;font-weight:700}
+.logt .y{color:var(--ok);font-weight:700}
+@media (max-width:520px){
+ body{padding:0}
+ .wrap{gap:16px;flex-direction:column;align-items:stretch}
+ .phoneWrap{width:100%;height:100dvh}
+ .phone{width:100%;height:100%;border:0;border-radius:0;transform:none}
+ .panel{margin:0 max(16px,env(safe-area-inset-left,0px)) 24px;width:auto}
+}
+@media (prefers-reduced-motion:reduce){.sw::after{transition:none}}
+</style>
+
+<div class="wrap">
+  <div class="phoneWrap"><div class="phone" id="phone" aria-label="Prototip aplikacije"></div></div>
+  <aside class="panel" id="panel"></aside>
+</div>
+
+<script>
+/* ---------- podaci (izmišljeni) ---------- */
+const DAYS=['Pon','Uto','Sri','Čet','Pet','Sub','Ned'];
+const DAYF=['Ponedjeljak','Utorak','Srijeda','Četvrtak','Petak','Subota','Nedjelja'];
+const ADDR={
+ o1:{n:'Trešnjevka, Ozaljska 20',lat:45.8010,lng:15.9545},
+ o2:{n:'Knežija, Heinzelova 30',lat:45.8058,lng:15.9985},
+ o3:{n:'Jarun, Jarunska 10',lat:45.7845,lng:15.9150},
+ o4:{n:'Dubrava, Avenija Dubrava 50',lat:45.8330,lng:16.0600},
+ o5:{n:'Sesvete, Zagrebačka 12',lat:45.8300,lng:16.1120},
+ o6:{n:'Maksimir, Bukovačka 45',lat:45.8200,lng:16.0200},
+ d1:{n:'Radnička cesta 80',lat:45.8000,lng:16.0080},
+ d2:{n:'Ulica grada Vukovara 269',lat:45.7955,lng:15.9880},
+ d3:{n:'Avenija Dubrovnik 15',lat:45.7790,lng:15.9930},
+ d4:{n:'Slavonska avenija 6',lat:45.8030,lng:16.0250}
+};
+const WD=[0,1,2,3,4];
+function rt(id,owner,rate,rides,car,plate,dep,days,seats,price,stops,extra){
+ return Object.assign({id,owner,rate,rides,car,plate,dep,days,seats,price,active:true,stops:stops.map(s=>({n:s[0],lat:s[1],lng:s[2],m:s[3]}))},extra||{});
+}
+const T=(h,m)=>h*60+m;
+let ROUTES=[
+ rt('r1','Marija K.',4.9,112,'Škoda Octavia, srebrna','ZG 4821-AB',T(7,25),WD,3,2.5,[['Trešnjevački trg',45.8030,15.9560,0],['Savska / Importanne',45.8035,15.9780,9],['Radnička cesta 70',45.8010,16.0060,20]]),
+ rt('r2','Ivan P.',4.7,64,'VW Golf, crni','ZG 1190-CD',T(7,40),WD,2,2.0,[['Ozaljska ulica',45.8010,15.9500,0],['Radnička cesta 100',45.8005,16.0100,18]]),
+ rt('r3','Petra L.',5.0,9,'Renault Clio, bijeli','ZG 7733-EF',T(8,20),WD,3,2.5,[['Trešnjevački trg',45.8030,15.9560,0],['Radnička cesta 70',45.8010,16.0060,20]]),
+ rt('r4','Tomislav H.',4.5,41,'Opel Astra, plavi','ZG 3052-GH',T(7,35),WD,2,2.0,[['Prilaz Gjure Deželića',45.8055,15.9560,0],['Radnička cesta 100',45.8005,16.0100,22]]),
+ rt('r5','Ana B.',4.8,87,'Hyundai i30, siva','ZG 6610-IJ',T(7,30),WD,3,2.5,[['Trešnjevački trg',45.8030,15.9560,0],['Ulica grada Vukovara 270',45.7958,15.9885,16]]),
+ rt('r6','Luka M.',4.8,53,'Toyota Yaris, crvena','ZG 2287-KL',T(7,15),WD,2,2.0,[['Jarun – ulaz',45.7850,15.9120,0],['Most mladosti',45.7870,15.9590,10],['Avenija Dubrovnik 10',45.7795,15.9925,16]]),
+ rt('r7','Josip R.',4.6,38,'Ford Focus, siva','ZG 9045-MN',T(6,50),WD,2,3.0,[['Sesvete – kolodvor',45.8305,16.1125,0],['Dubrava – tržnica',45.8325,16.0610,12],['Radnička cesta 90',45.8005,16.0090,30]]),
+ rt('r8','Nikola Š.',4.6,29,'Peugeot 308, bijeli','ZG 5518-OP',T(7,30),WD,3,2.0,[['Dubrava – tržnica',45.8325,16.0610,0],['Slavonska avenija 8',45.8025,16.0255,14]]),
+ rt('r9','Maja D.',4.9,71,'Kia Ceed, crna','ZG 8821-QR',T(7,45),WD,2,2.0,[['Maksimir – Bukovačka',45.8205,16.0195,0],['Ulica grada Vukovara 270',45.7958,15.9885,22]]),
+ rt('r10','Mario V.',4.4,17,'Fiat Tipo, zeleni','ZG 4107-ST',T(8,0),WD,0,2.0,[['Knežija – tramvaj',45.8052,15.9975,0],['Radnička cesta 80',45.8000,16.0080,14]]),
+ rt('r11','Marta V.',4.9,58,'Škoda Fabia, bijela','ZG 3399-UV',T(16,30),WD,3,2.0,[['Radnička cesta 100',45.8005,16.0100,0],['Trešnjevački trg',45.8030,15.9560,20]]),
+ rt('r12','Davor S.',4.7,44,'Seat Leon, siva','ZG 7172-WX',T(7,55),WD,2,1.5,[['Heinzelova 40',45.8065,15.9992,0],['Radnička cesta 90',45.8005,16.0090,14]]),
+ rt('r13','Filip T.',4.8,26,'Mazda 3, crvena','ZG 2640-YZ',T(7,30),WD,1,3.0,[['Ozaljska 38',45.8020,15.9535,0],['Radnička cesta 60',45.8002,16.0050,18]]),
+ rt('r14','Sandra G.',4.7,35,'Dacia Duster, smeđa','ZG 1984-AA',T(8,15),WD,3,2.0,[['Heinzelova 22',45.8052,15.9980,0],['Radnička cesta 80',45.8000,16.0080,14]]),
+ rt('m1','Ti',5.0,0,'Tvoj auto','',T(7,50),WD,3,2.0,[['Heinzelova ulica',45.8060,15.9985,0],['Knežija – tramvaj',45.8052,15.9975,3],['Radnička cesta 80',45.8000,16.0080,15]],{own:true}),
+ rt('m2','Ti',5.0,0,'Tvoj auto','',T(16,40),WD,3,2.0,[['Radnička cesta 80',45.8000,16.0080,0],['Knežija – tramvaj',45.8052,15.9975,12],['Heinzelova ulica',45.8060,15.9985,15]],{own:true})
+];
+const MYNAMES={m1:['Knežija','Radnička cesta'],m2:['Radnička cesta','Knežija']};
+
+/* ---------- pomoćne funkcije ---------- */
+const $=s=>document.querySelector(s);
+const hm=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+const toMin=s=>{const [h,m]=s.split(':').map(Number);return h*60+m};
+const eur=n=>n.toFixed(2).replace('.',',')+' €';
+const rate=n=>n.toFixed(1).replace('.',',');
+function meters(a,b){const R=6371000,r=Math.PI/180;const dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r;
+ const x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;
+ return 2*R*Math.asin(Math.sqrt(x))}
+/* hod = zračna udaljenost x 1,2 (procjena za ulice), zaokruženo na 10 m */
+const walk=(a,b)=>Math.round(meters(a,b)*1.2/10)*10;
+const km=m=>m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':m+' m';
+const seatTxt=n=>n===1?'1 slobodno mjesto':(n>=2&&n<=4?n+' slobodna mjesta':n+' slobodnih mjesta');
+const daysTxt=d=>d.join()==='0,1,2,3,4'?'Pon–Pet':d.map(i=>DAYS[i]).join(', ');
+const diffTxt=d=>d===0?'točno u tvoje vrijeme':(Math.abs(d)+' min '+(d<0?'prije':'poslije')+' tvog vremena');
+const I={
+ back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ walk:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6-3-3 2-5 3 3 3 1M9 12l-3 2"/></svg>',
+ clock:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ seat:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+ car:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l1.5-5.5A2 2 0 018.4 9h7.2a2 2 0 011.9 1.5L19 16M4 16h16v3h-2v-1.5H6V19H4z"/><circle cx="8" cy="13.5" r=".6"/><circle cx="16" cy="13.5" r=".6"/></svg>',
+ search:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+ x:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ clk2:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ ok:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+
+/* ---------- stanje ---------- */
+const initial=()=>({
+ role:'p',pscr:'search',dscr:'dr',
+ q:{from:'o1',to:'d1',day:0,time:'07:30',relaxed:false},
+ res:[],log:[],sel:null,declined:[],req:null,step:0,notify:false,stars:0,toast:'',
+ trip:'idle',pstart:false,rode:{q1:true,q2:true},fin:null,
+ reqs:[{id:'q1',name:'Ivana M.',rate:4.8,from:'Heinzelova ulica',to:'Radnička cesta 80',day:'Pon',time:'07:50',board:'Heinzelova ulica',bt:T(7,50),st:'new'},{id:'q2',name:'Petar K.',rate:4.9,from:'Knežija – tramvaj',to:'Radnička cesta 80',day:'Pon',time:'07:53',board:'Knežija – tramvaj',bt:T(7,53),st:'ok'}],
+ W:null
+});
+let S=initial();
+let ownCount=0;
+
+/* ---------- poklapanje (pravila iz dokumenta) ---------- */
+function runMatch(q){
+ const o=ADDR[q.from],d=ADDR[q.to],t=toMin(q.time);
+ const maxW=q.relaxed?1000:500,maxT=q.relaxed?30:15;
+ const log=[];
+ ROUTES.forEach(r=>{
+  const why=[];let info=null;
+  if(r.own){log.push({r,ok:false,why:['Tvoja vlastita ruta']});return}
+  if(!r.active)why.push('Ruta nije aktivna');
+  if(!r.days.includes(q.day))why.push('Ne vozi taj dan');
+  if(S.declined.includes(r.id))why.push('Vozač je odbio tvoj zahtjev');
+  let bi=0,bw=1e9;r.stops.forEach((s,i)=>{const w=walk(o,s);if(w<bw){bw=w;bi=i}});
+  let ai=-1,aw=1e9;
+  r.stops.forEach((s,i)=>{if(i>bi){const w=walk(d,s);if(w<aw){aw=w;ai=i}}});
+  if(ai<0)why.push('Vozi u suprotnom smjeru');
+  if(bw>maxW)why.push('Ukrcaj je '+km(bw)+' od tebe (najviše '+km(maxW)+')');
+  if(ai>=0&&aw>maxW)why.push('Iskrcaj je '+km(aw)+' od cilja (najviše '+km(maxW)+')');
+  const bt=r.dep+r.stops[bi].m,diff=bt-t;
+  if(Math.abs(diff)>maxT)why.push('Polazak '+hm(bt)+' je '+Math.abs(diff)+' min od tvog vremena (najviše '+maxT+')');
+  if(r.seats<1)why.push('Nema slobodnih mjesta');
+  if(!why.length)info={r,bi,ai,bw,aw,bt,diff};
+  log.push({r,ok:!why.length,why,info});
+ });
+ const res=log.filter(x=>x.ok).map(x=>x.info);
+ res.sort((a,b)=>(a.bw+a.aw)-(b.bw+b.aw)||Math.abs(a.diff)-Math.abs(b.diff)||a.r.price-b.r.price);
+ return {res,log};
+}
+
+/* ---------- shematska karta ---------- */
+function mapSvg(o,d,r,bi,ai){
+ const W=340,H=170,P=26;
+ const pts=[o,d,...r.stops];
+ const lat0=Math.min(...pts.map(p=>p.lat)),lat1=Math.max(...pts.map(p=>p.lat));
+ const lng0=Math.min(...pts.map(p=>p.lng)),lng1=Math.max(...pts.map(p=>p.lng));
+ const c=Math.cos(45.8*Math.PI/180);
+ const dx=Math.max((lng1-lng0)*c,1e-4),dy=Math.max(lat1-lat0,1e-4);
+ const k=Math.min((W-2*P)/dx,(H-2*P)/dy);
+ const ox=(W-dx*k)/2,oy=(H-dy*k)/2;
+ const X=p=>ox+(p.lng-lng0)*c*k,Y=p=>H-oy-(p.lat-lat0)*k;
+ const line=r.stops.map(s=>X(s)+','+Y(s)).join(' ');
+ const b=r.stops[bi],a=r.stops[ai];
+ let s='<svg class="map" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Shematski prikaz rute"><g stroke="var(--line)" stroke-width="1">';
+ for(let i=1;i<6;i++)s+='<line x1="'+i*W/6+'" y1="0" x2="'+i*W/6+'" y2="'+H+'"/>';
+ for(let i=1;i<4;i++)s+='<line x1="0" y1="'+i*H/4+'" x2="'+W+'" y2="'+i*H/4+'"/>';
+ s+='</g><polyline points="'+line+'" fill="none" stroke="var(--btn)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+ s+='<g stroke="var(--ink2)" stroke-width="2.2" stroke-dasharray="1 5" stroke-linecap="round"><line x1="'+X(o)+'" y1="'+Y(o)+'" x2="'+X(b)+'" y2="'+Y(b)+'"/><line x1="'+X(d)+'" y1="'+Y(d)+'" x2="'+X(a)+'" y2="'+Y(a)+'"/></g>';
+ s+='<circle cx="'+X(o)+'" cy="'+Y(o)+'" r="7" fill="var(--surface)" stroke="var(--btn)" stroke-width="3"/>';
+ s+='<rect x="'+(X(d)-7)+'" y="'+(Y(d)-7)+'" width="14" height="14" fill="var(--surface)" stroke="var(--btn)" stroke-width="3"/>';
+ s+='<circle cx="'+X(b)+'" cy="'+Y(b)+'" r="7" fill="var(--signal)" stroke="var(--btn)" stroke-width="3"/>';
+ s+='<rect x="'+(X(a)-6)+'" y="'+(Y(a)-6)+'" width="12" height="12" fill="var(--signal)" stroke="var(--btn)" stroke-width="3"/></svg>';
+ s+='<div class="muted" style="margin-top:-4px">○ ti · ● ukrcaj · ■ iskrcaj · □ tvoj cilj (shematski prikaz)</div>';
+ return s;
+}
+
+/* ---------- ekrani: putnik ---------- */
+const LOGO='<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--btn)"/><circle cx="9.5" cy="21.5" r="3.4" fill="none" stroke="var(--btnink)" stroke-width="2.2"/><rect x="18.8" y="6.8" width="6.8" height="6.8" fill="var(--signal)"/><path d="M12.5 19.5c4-1 3.5-5 6.3-5.6" fill="none" stroke="var(--btnink)" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const seg=()=>'<div class="brandbar">'+LOGO+'Zajedno</div><div class="seg" role="tablist"><button class="'+(S.role==='p'?'on':'')+'" data-act="role" data-arg="p">Tražim vožnju</button><button class="'+(S.role==='d'?'on':'')+'" data-act="role" data-arg="d">Nudim vožnju</button></div>';
+const bar=(title,back,sub)=>'<div class="appbar">'+(back?'<button class="ib" data-act="go" data-arg="'+back+'" aria-label="Natrag">'+I.back+'</button>':'')+'<h1>'+title+(sub?'<span class="sub">'+sub+'</span>':'')+'</h1></div>';
+const opts=(sel,keys)=>keys.map(k=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+ADDR[k].n+'</option>').join('');
+const allKeys=Object.keys(ADDR);
+const foot=h=>'<div class="foot">'+h+'</div>';
+
+function pSearch(){
+ const q=S.q;
+ return seg()+'<div class="appbar"><h1>Kamo i kada?</h1></div><div class="body">'+
+ '<label class="f">Odakle<select class="in" id="f-from" data-bind="from">'+opts(q.from,allKeys)+'</select></label>'+
+ '<label class="f">Kamo<select class="in" id="f-to" data-bind="to">'+opts(q.to,allKeys)+'</select></label>'+
+ '<div class="two"><label class="f">Dan<select class="in" id="f-day" data-bind="day">'+DAYF.map((n,i)=>'<option value="'+i+'"'+(i===q.day?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
+ '<label class="f">Vrijeme polaska<input class="in" id="f-time" type="time" step="300" value="'+q.time+'" data-bind="time"></label></div></div>'+
+ foot('<button class="btn" data-act="search">Pronađi vožnju</button>');
+}
+function rideCard(x,i){
+ const r=x.r;
+ return '<button class="card" data-act="open" data-arg="'+r.id+'">'+(i===0?'<span class="pill">Najbolje poklapanje</span>':'')+
+ '<div class="row"><div class="av">'+r.owner[0]+'</div><div class="grow"><div class="name">'+r.owner+'</div><div class="muted">★ '+rate(r.rate)+' · '+r.rides+' vožnji</div></div><div class="price">'+eur(r.price)+'<small>po osobi</small></div></div>'+
+ '<div class="meta"><div>'+I.walk+'<span>Hodaš '+x.bw+' m do točke ukrcaja</span></div><div>'+I.clock+'<span>Planirani polazak '+hm(x.bt)+' · '+diffTxt(x.diff)+'</span></div><div>'+I.seat+'<span>'+seatTxt(r.seats)+'</span></div></div></button>';
+}
+function pResults(){
+ const q=S.q;
+ return bar('Vožnje za '+DAYS[q.day]+', '+q.time,'search',ADDR[q.from].n+' → '+ADDR[q.to].n)+
+ '<div class="body">'+(q.relaxed?'<div class="muted">Proširena pretraga: do 1 km hoda i ±30 min.</div>':'')+S.res.map(rideCard).join('')+'</div>';
+}
+function pNone(){
+ const q=S.q;
+ return bar('Vožnje','search')+'<div class="empty"><div class="ico">'+I.search+'</div><h2>Nema poklapanja</h2><p>'+(q.relaxed?'Ni uz širu pretragu nema vožnje za '+DAYS[q.day]+' u '+q.time+'.':'Za '+DAYS[q.day]+' u '+q.time+' nema vožnje na tvojoj relaciji.')+'</p>'+
+ (q.relaxed?'':'<button class="btn sec" style="margin-top:8px" data-act="relax">Proširi pretragu (±30 min, 1 km)</button>')+
+ '<div class="row" style="margin-top:12px;width:100%;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:12px 14px"><span style="text-align:left;font-weight:500">Obavijesti me kad se pojavi</span><button class="sw '+(S.notify?'on':'')+'" data-act="notify" role="switch" aria-checked="'+S.notify+'" aria-label="Obavijesti me"></button></div></div>';
+}
+function pDetail(){
+ const x=S.res.find(y=>y.r.id===S.sel),r=x.r,q=S.q;
+ return bar('Detalji vožnje','results')+'<div class="body">'+mapSvg(ADDR[q.from],ADDR[q.to],r,x.bi,x.ai)+
+ '<div class="card"><div class="row"><div class="av">'+r.owner[0]+'</div><div class="grow"><div class="name">'+r.owner+'</div><div class="muted">★ '+rate(r.rate)+' · '+r.rides+' vožnji</div></div></div><div class="muted">'+r.car+'</div></div>'+
+ '<div class="card" style="gap:0"><div class="sum"><span>Ukrcaj</span><span>'+r.stops[x.bi].n+'<br><span class="muted" style="font-weight:400">'+hm(x.bt)+' · hod '+x.bw+' m</span></span></div>'+
+ '<div class="sum"><span>Iskrcaj</span><span>'+r.stops[x.ai].n+'<br><span class="muted" style="font-weight:400">hod do cilja '+x.aw+' m</span></span></div>'+
+ '<div class="sum"><span>Slobodno</span><span>'+seatTxt(r.seats)+'</span></div>'+
+ '<div class="sum"><span>Cijena</span><span>'+eur(r.price)+'<br><span class="muted" style="font-weight:400">gotovinom vozaču</span></span></div></div></div>'+
+ foot('<button class="btn" data-act="request">Pošalji zahtjev</button>');
+}
+function pWait(){
+ const r=ROUTES.find(y=>y.id===S.req.id);
+ return bar('Zahtjev poslan',null)+'<div class="empty"><div class="ico">'+I.clk2+'</div><h2>Čekamo '+r.owner.split(' ')[0]+'</h2><p>Vozač odgovara u roku od 15 minuta. Obavijestit ćemo te.</p><div class="bar" style="width:100%;margin-top:8px"><i style="width:35%"></i></div></div>'+
+ foot('<button class="btn sec" data-act="cancelreq">Otkaži zahtjev</button>');
+}
+function pDeclined(){
+ const exp=S.req.why==='expired';
+ return bar('Vožnja',null)+'<div class="empty"><div class="ico">'+I.x+'</div><h2>'+(exp?'Vozač nije odgovorio':'Vozač ne može primiti zahtjev')+'</h2><p>Nema naplate. Pogledaj slične vožnje.</p></div>'+
+ foot('<button class="btn" data-act="similar">Slične vožnje</button>');
+}
+const STEPS=['Potvrđeno','Vozač je na putu','Vozač stiže','Vozač je na točki ukrcaja','Vožnja u tijeku','Stigli ste'];
+function pConfirm(){
+ const x=S.res.find(y=>y.r.id===S.req.id)||S.req.snap,r=x.r;
+ const lines=['Vozač još nije krenuo','Stiže za 6 min','Stiže za 1 min','Čeka te '+x.r.stops[x.bi].n,'Iskrcaj: '+r.stops[x.ai].n,'Hvala na zajedničkoj vožnji'];
+ const st=S.step;
+ return bar('Vožnja potvrđena',null)+'<div class="body"><div class="card"><div class="muted">'+STEPS[st]+(st>0?' · uživo od vozača':'')+'</div><div style="font-size:22px;font-weight:700;line-height:1.2">'+lines[st]+'</div><div class="bar"><i style="width:'+(st+1)/6*100+'%"></i></div></div>'+
+ '<div class="card"><div class="row"><div class="av">'+r.owner[0]+'</div><div class="grow"><div class="name">'+r.owner+'</div><div class="muted">'+r.car+' · '+r.plate+'</div></div></div></div>'+
+ '<div class="card" style="gap:0"><div class="sum"><span>Točka ukrcaja</span><span>'+r.stops[x.bi].n+'</span></div><div class="sum"><span>Planirani polazak</span><span>'+hm(x.bt)+'</span></div><div class="sum"><span>Plaćaš</span><span>'+eur(r.price)+' gotovinom</span></div></div>'+
+ '<div class="tl">'+STEPS.map((s,i)=>'<div class="'+(i<st?'done':i===st?'done now':'')+'">'+s+'</div>').join('')+'</div></div>'+
+ foot(st===5?'<button class="btn" data-act="torate">Ocijeni vozača</button>':(st<3?'<button class="btn sec" data-act="cancelride">Otkaži vožnju</button>':''));
+}
+function pRate(){
+ const r=ROUTES.find(y=>y.id===S.req.id);
+ return bar('Ocjena vožnje',null)+'<div class="empty"><div class="av" style="width:64px;height:64px;font-size:24px">'+r.owner[0]+'</div><h2>Kako je prošla vožnja s '+r.owner.split(' ')[0]+'?</h2>'+
+ '<div class="stars">'+[1,2,3,4,5].map(i=>'<button class="'+(i<=S.stars?'on':'')+'" data-act="star" data-arg="'+i+'" aria-label="'+i+' od 5">★</button>').join('')+'</div></div>'+
+ foot('<button class="btn" data-act="sendrate"'+(S.stars?'':' disabled style="opacity:.4"')+'>Pošalji ocjenu</button>');
+}
+
+/* ---------- ekrani: vozač ---------- */
+function mine(){return ROUTES.filter(r=>r.own)}
+function routeTitle(r){return r.stops[0].n+' → '+r.stops[r.stops.length-1].n}
+function dRoutes(){
+ const pend=S.reqs.filter(q=>q.st==='new');
+ const reqHtml=S.reqs.length?S.reqs.map(q=>'<div class="card"><div class="row"><div class="av">'+q.name[0]+'</div><div class="grow"><div class="name">'+q.name+' traži mjesto</div><div class="muted">★ '+rate(q.rate)+' · '+q.day+' u '+q.time+'</div></div></div><div class="muted">'+q.from+' → '+q.to+'</div>'+
+ (q.st==='new'?'<div class="two"><button class="btn sec" style="height:44px" data-act="decide" data-arg="'+q.id+':no">Odbij</button><button class="btn" style="height:44px" data-act="decide" data-arg="'+q.id+':ok">Prihvati</button></div>':'<div class="'+(q.st==='ok'||q.st==='done'?'ok':'err')+'" style="font-weight:600">'+({ok:'Prihvaćeno',done:'Vožnja završena',no:'Odbijeno'}[q.st])+'</div>')+'</div>').join(''):'';
+ const rts=mine().map(r=>'<div class="card"><div class="row"><div class="grow"><div class="name">'+routeTitle(r)+'</div><div class="muted">'+daysTxt(r.days)+' · '+hm(r.dep)+'</div></div><div class="row"><span class="muted">Aktivna</span><button class="sw '+(r.active?'on':'')+'" data-act="toggle" data-arg="'+r.id+'" role="switch" aria-checked="'+r.active+'" aria-label="Aktivna"></button></div></div><div class="muted">'+eur(r.price)+' po osobi · '+r.seats+' mjesta</div></div>').join('');
+ const acc=S.reqs.filter(q=>q.st==='ok');
+ const today=acc.length?'<button class="card" data-act="go" data-arg="ride"><div class="row"><div class="grow"><div class="name">Današnja vožnja</div><div class="muted">Pon · 7:50 · '+acc.length+(acc.length===1?' putnik':' putnika')+'</div></div><span class="pill">Otvori</span></div></button>':'';
+ return seg()+'<div class="appbar"><h1>Moje rute</h1></div><div class="body">'+today+
+ (S.reqs.length?'<div class="step">Zahtjevi'+(pend.length?' ('+pend.length+')':'')+'</div>'+reqHtml:'')+
+ '<div class="step" style="margin-top:4px">Rute</div>'+rts+'</div>'+foot('<button class="btn" data-act="wnew">Nova ruta</button>');
+}
+function dRide(){
+ const ps=S.reqs.filter(q=>q.st==='ok').sort((a,b)=>a.bt-b.bt),go=S.trip==='going';
+ return '<div class="appbar"><button class="ib" data-act="go" data-arg="dr" aria-label="Natrag">'+I.back+'</button><h1>Današnja vožnja<span class="sub">Knežija → Radnička cesta 80 · 7:50</span></h1></div><div class="body">'+
+ '<div class="card"><div class="muted">'+(go?'Vožnja u tijeku':'Još nisi krenuo')+'</div><div style="font-size:20px;font-weight:700;line-height:1.2">'+(go?'Putnici vide gdje si':'Putnici čekaju na točkama')+'</div></div>'+
+ '<div class="step">Putnici po redu ukrcaja</div>'+ps.map(q=>'<div class="card"><div class="row"><div class="av">'+q.name[0]+'</div><div class="grow"><div class="name">'+q.name+'</div><div class="muted">'+q.board+'</div></div><div class="price" style="font-size:16px">'+hm(q.bt)+'</div></div></div>').join('')+'</div>'+
+ foot((go?'<button class="btn" data-act="tend">Završi vožnju</button>':'<button class="btn" data-act="tgo">Kreni</button>')+'<button class="btn sec" data-act="nav">Otvori navigaciju</button>');
+}
+function dEnd(){
+ const ps=S.reqs.filter(q=>q.st==='ok').sort((a,b)=>a.bt-b.bt),price=ROUTES.find(r=>r.id==='m1').price;
+ const n=ps.filter(q=>S.rode[q.id]).length;
+ return '<div class="appbar"><button class="ib" data-act="go" data-arg="ride" aria-label="Natrag">'+I.back+'</button><h1>Završi vožnju<span class="sub">Tko se vozio?</span></h1></div><div class="body">'+
+ '<div class="muted">Svi su označeni kao da su se vozili. Isključi samo one koji nisu došli.</div>'+
+ ps.map(q=>{const on=S.rode[q.id];return '<div class="card"><div class="row"><div class="av">'+q.name[0]+'</div><div class="grow"><div class="name">'+q.name+'</div><div class="muted">'+q.board+' · '+hm(q.bt)+'</div></div><div style="text-align:right"><div class="muted" style="margin-bottom:4px">'+(on?'Vozio se':'<span class="err">Nije došao</span>')+'</div><button class="sw '+(on?'on':'')+'" data-act="rode" data-arg="'+q.id+'" role="switch" aria-checked="'+on+'" aria-label="'+q.name+' se vozio"></button></div></div></div>'}).join('')+
+ '<div class="card" style="gap:0"><div class="sum"><span>Putnika u vožnji</span><span>'+n+' od '+ps.length+'</span></div><div class="sum"><span>Gotovinom od putnika</span><span>'+eur(n*price)+'</span></div></div></div>'+
+ foot('<button class="btn" data-act="finish">Završi vožnju</button>');
+}
+function dFin(){
+ const f=S.fin;
+ return bar('Vožnja završena',null)+'<div class="empty"><div class="ico">'+I.ok+'</div><h2>Vožnja je završena</h2><p>'+f.n+' od '+f.of+(f.of===1?' putnika se vozio.':' putnika se vozilo.')+(f.of-f.n?' Neodazivanje je zabilježeno.':'')+'</p></div>'+foot('<button class="btn" data-act="go" data-arg="dr">Moje rute</button>');
+}
+function catalogue(){
+ const seen={},all=[];
+ ROUTES.forEach(r=>r.stops.forEach(s=>{if(!seen[s.n]){seen[s.n]=1;all.push(s)}}));
+ Object.values(ADDR).forEach(p=>{const s={n:p.n.split(',')[0]+' – stajalište',lat:p.lat+0.0012,lng:p.lng+0.0012,m:0};if(!seen[s.n]){seen[s.n]=1;all.push(s)}});
+ return all}
+function findStop(n){return catalogue().find(x=>x.n===n)}
+function midCands(W){
+ const b=findStop(W.board),a=findStop(W.alight);if(!b||!a)return [];
+ const c=Math.cos(45.8*Math.PI/180),xy=p=>[(p.lng-b.lng)*c*111320,(p.lat-b.lat)*110574];
+ const [ax,ay]=xy(a),L=ax*ax+ay*ay||1;
+ return catalogue().filter(s=>s.n!==b.n&&s.n!==a.n).map(s=>{const [x,y]=xy(s);const t=(x*ax+y*ay)/L;const tt=Math.min(1,Math.max(0,t));return {s,t,d:Math.hypot(x-tt*ax,y-tt*ay)}}).filter(o=>o.d<=700&&o.t>0.08&&o.t<0.92).sort((p,q)=>p.t-q.t).slice(0,4);
+}
+function stopsNear(a,n){
+ return catalogue().map(s=>({s,d:walk(a,s)})).filter(x=>x.d<=1000).sort((x,y)=>x.d-y.d).slice(0,3);
+}
+const wsteps=['Relacija','Točke','Vrijeme','Cijena','Pregled'];
+function wBar(i){return '<div class="appbar"><button class="ib" data-act="wback" aria-label="Natrag">'+I.back+'</button><h1>Nova ruta<span class="sub">Korak '+(i+1)+' od 5 · '+wsteps[i]+'</span></h1></div><div style="padding:0 16px"><div class="bar"><i style="width:'+(i+1)*20+'%"></i></div></div>'}
+function dWiz(){
+ const W=S.W,i=+S.dscr[1]-1;
+ let b='';
+ if(i===0){
+  b='<label class="f">Odakle<select class="in" id="w-from" data-w="from">'+opts(W.from,allKeys)+'</select></label><label class="f">Kamo<select class="in" id="w-to" data-w="to">'+opts(W.to,allKeys)+'</select></label>';
+ }else if(i===1){
+  const nb=stopsNear(ADDR[W.from],3),na=stopsNear(ADDR[W.to],3);
+  if(!W.board&&nb[0])W.board=nb[0].s.n;if(!W.alight&&na[0])W.alight=na[0].s.n;
+  const lst=(arr,key)=>arr.length?arr.map(x=>'<button class="pick '+(W[key]===x.s.n?'on':'')+'" data-act="wpick" data-arg="'+key+'|'+x.s.n+'"><span class="dot"></span><span class="grow"><b>'+x.s.n+'</b><br><span class="muted">'+x.d+' m od adrese</span></span></button>').join(''):'<div class="muted">Nema točke u blizini.</div>';
+  const mc=midCands(W);
+  b='<div class="step">Točka ukrcaja</div>'+lst(nb,'board')+'<div class="step" style="margin-top:6px">Točka iskrcaja</div>'+lst(na,'alight')+
+  '<div class="step" style="margin-top:6px">Usputne točke (neobavezno)</div><div class="muted">Putnici mogu ući i izaći samo na točkama tvoje rute.</div>'+
+  (mc.length?mc.map(o=>'<button class="pick '+(W.mid.includes(o.s.n)?'on':'')+'" data-act="wmid" data-arg="'+o.s.n+'" aria-pressed="'+W.mid.includes(o.s.n)+'"><span class="dot"></span><span class="grow"><b>'+o.s.n+'</b></span></button>').join(''):'<div class="muted">Nema točaka uz put.</div>');
+ }else if(i===2){
+  b='<div class="step">Dani vožnje</div><div class="chips">'+DAYS.map((n,k)=>'<button class="chip '+(W.days.includes(k)?'on':'')+'" data-act="wday" data-arg="'+k+'" aria-pressed="'+W.days.includes(k)+'">'+n+'</button>').join('')+'</div>'+
+  '<label class="f">Polazak<input class="in" id="w-time" type="time" step="300" value="'+W.time+'" data-w="time"></label>'+
+  '<div class="card"><div class="row"><span class="grow" style="font-weight:600">Povratna vožnja</span><button class="sw '+(W.ret?'on':'')+'" data-act="wret" role="switch" aria-checked="'+W.ret+'" aria-label="Povratna vožnja"></button></div>'+(W.ret?'<label class="f">Polazak natrag<input class="in" id="w-rtime" type="time" step="300" value="'+W.rtime+'" data-w="rtime"></label>':'')+'</div>';
+ }else if(i===3){
+  b='<div class="step">Slobodna mjesta</div><div class="stepper"><button data-act="wseat" data-arg="-1" aria-label="Manje">−</button><b>'+W.seats+'</b><button data-act="wseat" data-arg="1" aria-label="Više">+</button></div>'+
+  '<div class="step" style="margin-top:6px">Cijena po putniku</div><div class="stepper"><button data-act="wprice" data-arg="-0.5" aria-label="Manje">−</button><b>'+eur(W.price)+'</b><button data-act="wprice" data-arg="0.5" aria-label="Više">+</button></div>'+
+  (W.err?'<div class="err" role="alert">'+W.err+'</div>':'<div class="muted">Možeš naplatiti od 1,00 do 4,00 €. Putnik plaća gotovinom.</div>');
+ }else{
+  b='<div class="card" style="gap:0"><div class="sum"><span>Relacija</span><span>'+ADDR[W.from].n.split(',')[0]+' → '+ADDR[W.to].n+'</span></div><div class="sum"><span>Ukrcaj</span><span>'+W.board+'</span></div><div class="sum"><span>Iskrcaj</span><span>'+W.alight+'</span></div>'+(midCands(W).filter(o=>W.mid.includes(o.s.n)).length?'<div class="sum"><span>Usputno</span><span>'+midCands(W).filter(o=>W.mid.includes(o.s.n)).map(o=>o.s.n).join(', ')+'</span></div>':'')+'<div class="sum"><span>Dani</span><span>'+daysTxt(W.days)+'</span></div><div class="sum"><span>Polazak</span><span>'+W.time+(W.ret?' · povratak '+W.rtime:'')+'</span></div><div class="sum"><span>Mjesta</span><span>'+W.seats+'</span></div><div class="sum"><span>Cijena</span><span>'+eur(W.price)+' po putniku</span></div></div>'+(W.err?'<div class="err" role="alert">'+W.err+'</div>':'');
+ }
+ const last=i===4;
+ return wBar(i)+'<div class="body">'+b+'</div>'+foot('<button class="btn" data-act="wnext">'+(last?'Objavi rutu':'Dalje')+'</button>');
+}
+function dDone(){
+ return bar('Ruta objavljena',null)+'<div class="empty"><div class="ico">'+I.ok+'</div><h2>Ruta je aktivna</h2><p>Putnici je sada mogu naći. Zahtjeve vidiš u Mojim rutama.</p></div>'+foot('<button class="btn" data-act="go" data-arg="dr">Moje rute</button>');
+}
+
+/* ---------- panel ---------- */
+function panel(){
+ let ctx='';
+ if(S.role==='p'&&S.pscr==='waiting')ctx='<div><h2>Simuliraj vozača</h2><div class="pb"><button class="p" data-act="drv" data-arg="ok">Vozač prihvaća</button><button data-act="drv" data-arg="no">Vozač odbija</button><button data-act="drv" data-arg="exp">Istek 15 min</button></div></div>';
+ else if(S.role==='p'&&S.pscr==='confirm')ctx='<div><h2>Simuliraj vožnju</h2><div class="pb">'+(S.pstart?'<button class="p" data-act="adv"'+(S.step>=5?' disabled style="opacity:.4"':'')+'>Dalje u vremenu</button>':'<button class="p" data-act="pgo">Vozač pritišće Kreni</button>')+'</div></div>';
+ const log=S.log.length?'<details><summary>Zašto se vožnja prikazuje ili ne</summary><p style="margin-top:6px">Zadnja pretraga, 500 m hoda i ±15 min'+(S.q.relaxed?' (proširena: 1 km, ±30 min)':'')+'.</p><table class="logt">'+S.log.map(x=>'<tr><td>'+x.r.owner+'</td><td>'+(x.ok?'<span class="y">Prikazana</span>':x.why.join('; '))+'</td></tr>').join('')+'</table></details>':'';
+ return '<div><h1>Zajedno</h1><p>Radni naziv. Klikabilni prototip s izmišljenim podacima. Poklapanje se računa po pravilima iz dokumenta.</p></div>'+
+ '<div><h2>Zadaci za test</h2><ol><li>Nađi vožnju do posla sutra u 7:30.</li><li>Koliko hodaš do ukrcaja?</li><li>Vozač je odbio, nađi drugu.</li><li>Dodaj stalnu rutu s povratkom u 16:30.</li><li>Odobri zahtjev za mjesto.</li><li>Završi vožnju i označi tko nije došao.</li></ol></div>'+ctx+log+
+ '<div class="pb"><button data-act="reset">Počni ispočetka</button></div>';
+}
+
+/* ---------- render ---------- */
+function render(){
+ const sc=S.role==='p'?S.pscr:S.dscr;
+ let h='';
+ if(S.role==='p')h={search:pSearch,results:pResults,none:pNone,detail:pDetail,waiting:pWait,declined:pDeclined,confirm:pConfirm,rate:pRate}[sc]();
+ else h=({dr:dRoutes,ride:dRide,end:dEnd,fin:dFin,done:dDone}[sc]||dWiz)();
+ $('#phone').innerHTML='<div class="screen">'+h+'</div>'+(S.toast?'<div class="toast" role="status">'+S.toast+'</div>':'');
+ $('#panel').innerHTML=panel();
+}
+function toast(t){S.toast=t;render();clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast='';render()},2200)}
+
+/* ---------- akcije ---------- */
+const A={
+ role(a){S.role=a;if(a==='d')S.dscr='dr'},
+ go(a){if(S.role==='p')S.pscr=a;else S.dscr=a},
+ search(){const m=runMatch(S.q);S.res=m.res;S.log=m.log;S.pscr=m.res.length?'results':'none'},
+ relax(){S.q.relaxed=true;const m=runMatch(S.q);S.res=m.res;S.log=m.log;S.pscr=m.res.length?'results':'none'},
+ notify(){S.notify=!S.notify},
+ open(a){S.sel=a;S.pscr='detail'},
+ request(){const x=S.res.find(y=>y.r.id===S.sel);S.req={id:S.sel,snap:x,st:'waiting'};S.pscr='waiting'},
+ cancelreq(){S.req=null;S.pscr='results'},
+ drv(a){if(a==='ok'){S.req.st='ok';S.step=0;S.pstart=false;S.pscr='confirm'}else{S.req.st='no';S.req.why=a==='exp'?'expired':'declined';S.declined.push(S.req.id);S.pscr='declined'}},
+ similar(){const m=runMatch(S.q);S.res=m.res;S.log=m.log;S.req=null;S.pscr=m.res.length?'results':'none'},
+ adv(){if(S.pstart&&S.step<5)S.step++},
+ pgo(){S.pstart=true;S.step=1},
+ cancelride(){S.req=null;S.step=0;S.pstart=false;S.pscr='search';toast('Vožnja je otkazana')},
+ torate(){S.stars=0;S.pscr='rate'},
+ star(a){S.stars=+a},
+ sendrate(){if(!S.stars)return;S.req=null;S.step=0;S.pstart=false;S.pscr='search';S.res=[];S.log=[];toast('Hvala na ocjeni')},
+ tgo(){S.trip='going';toast('Putnici sada vide gdje si')},
+ tend(){S.dscr='end'},
+ nav(){toast('Ovdje se otvara Google Maps ili Waze')},
+ rode(a){S.rode[a]=!S.rode[a]},
+ finish(){const ps=S.reqs.filter(q=>q.st==='ok');S.fin={n:ps.filter(q=>S.rode[q.id]).length,of:ps.length};ps.forEach(q=>q.st='done');S.trip='idle';S.dscr='fin'},
+ toggle(a){const r=ROUTES.find(y=>y.id===a);r.active=!r.active},
+ decide(a){const [id,v]=a.split(':');S.reqs.find(q=>q.id===id).st=v;toast(v==='ok'?'Zahtjev prihvaćen':'Zahtjev odbijen')},
+ wnew(){S.W={from:'o2',to:'d1',board:null,alight:null,mid:[],days:[0,1,2,3,4],time:'07:30',ret:true,rtime:'16:30',seats:3,price:2.5,err:''};S.dscr='w1'},
+ wback(){const i=+S.dscr[1];S.dscr=i===1?'dr':'w'+(i-1);S.W.err=''},
+ wpick(a){const [k,n]=a.split('|');S.W[k]=n;S.W.mid=[]},
+ wmid(a){const m=S.W.mid;S.W.mid=m.includes(a)?m.filter(x=>x!==a):[...m,a]},
+ wday(a){const k=+a,d=S.W.days;S.W.days=d.includes(k)?d.filter(x=>x!==k):[...d,k].sort()},
+ wret(){S.W.ret=!S.W.ret},
+ wseat(a){S.W.seats=Math.min(4,Math.max(1,S.W.seats+ +a))},
+ wprice(a){const p=S.W.price+ +a;if(p<1){S.W.err='Najniža cijena je 1,00 €.';return}if(p>4){S.W.err='Najviša cijena je 4,00 €.';return}S.W.err='';S.W.price=p},
+ wnext(){
+  const W=S.W,i=+S.dscr[1];
+  if(i===4&&(W.price<1||W.price>4)){W.err='Cijena mora biti od 1,00 do 4,00 €.';return}
+  if(i===5){
+   const b=findStop(W.board),a=findStop(W.alight);
+   const total=Math.max(8,Math.round(meters(b,a)*1.3/500));
+   const mids=midCands(W).filter(o=>W.mid.includes(o.s.n));
+   const fwd=[[b.n,b.lat,b.lng,0],...mids.map(o=>[o.s.n,o.s.lat,o.s.lng,Math.round(total*o.t)]),[a.n,a.lat,a.lng,total]];
+   const back=[[a.n,a.lat,a.lng,0],...mids.slice().reverse().map(o=>[o.s.n,o.s.lat,o.s.lng,Math.round(total*(1-o.t))]),[b.n,b.lat,b.lng,total]];
+   const mk=(st,t,id)=>ROUTES.push(rt(id,'Ti',5.0,0,'Tvoj auto','',toMin(t),W.days.length?W.days:[0],W.seats,W.price,st,{own:true}));
+   ownCount++;mk(fwd,W.time,'n'+ownCount+'a');if(W.ret)mk(back,W.rtime,'n'+ownCount+'b');
+   S.dscr='done';return;
+  }
+  W.err='';S.dscr='w'+(i+1);
+ },
+ reset(){const role=S.role;S=initial();ROUTES=ROUTES.filter(r=>!/^n\d/.test(r.id));ROUTES.forEach(r=>{r.active=true});S.role=role;if(role==='d')S.dscr='dr'}
+};
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-act]');if(!t||t.disabled)return;
+ const f=A[t.dataset.act];if(f){f(t.dataset.arg);render()}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.bind){const k=t.dataset.bind;S.q[k]=k==='day'?+t.value:t.value;S.q.relaxed=false;if(k==='time'||k==='day'||k==='from'||k==='to'){}}
+ if(t.dataset.w){S.W[t.dataset.w]=t.value;if(t.dataset.w==='from'){S.W.board=null;S.W.mid=[]}if(t.dataset.w==='to'){S.W.alight=null;S.W.mid=[]}}
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.bind==='time'){S.q.time=t.value;S.q.relaxed=false}if(t.dataset.w==='time'||t.dataset.w==='rtime')S.W[t.dataset.w]=t.value});
+function fit(){const s=window.innerWidth<=520?1:Math.min(1,(window.innerHeight-48)/864);document.documentElement.style.setProperty('--s',s)}
+window.addEventListener('resize',fit);fit();render();
+</script>

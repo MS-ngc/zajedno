@@ -1,0 +1,40 @@
+// Applies supabase/migrations/*.sql and seed.sql to the database in DATABASE_URL (.env).
+// Usage: npm run db:push            first time, on an empty Supabase project
+//        npm run db:push -- --reset drops the slice 1 tables and functions first
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import pg from 'pg'
+
+const url = process.env.DATABASE_URL
+if (!url) {
+  console.error('DATABASE_URL is not set. Copy .env.example to .env and fill it in.')
+  process.exit(1)
+}
+const root = join(import.meta.dirname, '..')
+const client = new pg.Client({ connectionString: url, ssl: { rejectUnauthorized: false } })
+await client.connect()
+try {
+  await client.query('begin')
+  if (process.argv.includes('--reset')) {
+    await client.query(`
+      drop function if exists public.match_routes, public.explain_routes, public.fmt_hm,
+        public.fmt_dist, public.walk_m, public.match_settings cascade;
+      drop table if exists public.route_stops, public.routes, public.addresses cascade;`)
+  }
+  const dir = join(root, 'supabase', 'migrations')
+  for (const f of readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()) {
+    console.log('migration', f)
+    await client.query(readFileSync(join(dir, f), 'utf8'))
+  }
+  await client.query('set local search_path = public, extensions')
+  console.log('seed.sql')
+  await client.query(readFileSync(join(root, 'seed.sql'), 'utf8'))
+  await client.query('commit')
+  console.log('Done.')
+} catch (e) {
+  await client.query('rollback')
+  console.error(String(e))
+  process.exitCode = 1
+} finally {
+  await client.end()
+}

@@ -1,0 +1,192 @@
+[
+ {
+  "id": "A",
+  "from": "o1",
+  "to": "d1",
+  "day": 0,
+  "time": "07:30",
+  "relaxed": false,
+  "results": [
+   {
+    "route": "r13",
+    "owner": "Filip T.",
+    "board": "Ozaljska 38",
+    "alight": "Radnička cesta 60",
+    "walk_board_m": 160,
+    "walk_alight_m": 280,
+    "board_time": 450,
+    "diff_min": 0,
+    "price_eur": 3
+   },
+   {
+    "route": "r1",
+    "owner": "Marija K.",
+    "board": "Trešnjevački trg",
+    "alight": "Radnička cesta 70",
+    "walk_board_m": 300,
+    "walk_alight_m": 230,
+    "board_time": 445,
+    "diff_min": -5,
+    "price_eur": 2.5
+   },
+   {
+    "route": "r2",
+    "owner": "Ivan P.",
+    "board": "Ozaljska ulica",
+    "alight": "Radnička cesta 100",
+    "walk_board_m": 420,
+    "walk_alight_m": 200,
+    "board_time": 460,
+    "diff_min": 10,
+    "price_eur": 2
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "from": "o1",
+  "to": "d1",
+  "day": 0,
+  "time": "07:30",
+  "relaxed": true,
+  "results": [
+   {
+    "route": "r13",
+    "owner": "Filip T.",
+    "board": "Ozaljska 38",
+    "alight": "Radnička cesta 60",
+    "walk_board_m": 160,
+    "walk_alight_m": 280,
+    "board_time": 450,
+    "diff_min": 0,
+    "price_eur": 3
+   },
+   {
+    "route": "r1",
+    "owner": "Marija K.",
+    "board": "Trešnjevački trg",
+    "alight": "Radnička cesta 70",
+    "walk_board_m": 300,
+    "walk_alight_m": 230,
+    "board_time": 445,
+    "diff_min": -5,
+    "price_eur": 2.5
+   },
+   {
+    "route": "r2",
+    "owner": "Ivan P.",
+    "board": "Ozaljska ulica",
+    "alight": "Radnička cesta 100",
+    "walk_board_m": 420,
+    "walk_alight_m": 200,
+    "board_time": 460,
+    "diff_min": 10,
+    "price_eur": 2
+   },
+   {
+    "route": "r4",
+    "owner": "Tomislav H.",
+    "board": "Prilaz Gjure Deželića",
+    "alight": "Radnička cesta 100",
+    "walk_board_m": 620,
+    "walk_alight_m": 200,
+    "board_time": 455,
+    "diff_min": 5,
+    "price_eur": 2
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "from": "o2",
+  "to": "d1",
+  "day": 0,
+  "time": "07:45",
+  "relaxed": false,
+  "results": [
+   {
+    "route": "r12",
+    "owner": "Davor S.",
+    "board": "Heinzelova 40",
+    "alight": "Radnička cesta 90",
+    "walk_board_m": 110,
+    "walk_alight_m": 110,
+    "board_time": 475,
+    "diff_min": 10,
+    "price_eur": 1.5
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "from": "o4",
+  "to": "d1",
+  "day": 0,
+  "time": "07:00",
+  "relaxed": false,
+  "results": [
+   {
+    "route": "r7",
+    "owner": "Josip R.",
+    "board": "Dubrava – tržnica",
+    "alight": "Radnička cesta 90",
+    "walk_board_m": 110,
+    "walk_alight_m": 110,
+    "board_time": 422,
+    "diff_min": 2,
+    "price_eur": 3
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "from": "d1",
+  "to": "o1",
+  "day": 0,
+  "time": "16:30",
+  "relaxed": false,
+  "results": [
+   {
+    "route": "r11",
+    "owner": "Marta V.",
+    "board": "Radnička cesta 100",
+    "alight": "Trešnjevački trg",
+    "walk_board_m": 200,
+    "walk_alight_m": 300,
+    "board_time": 990,
+    "diff_min": 0,
+    "price_eur": 2
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "from": "o1",
+  "to": "d1",
+  "day": 5,
+  "time": "07:30",
+  "relaxed": false,
+  "results": []
+ },
+ {
+  "id": "G",
+  "from": "o3",
+  "to": "d3",
+  "day": 2,
+  "time": "07:20",
+  "relaxed": false,
+  "results": [
+   {
+    "route": "r6",
+    "owner": "Luka M.",
+    "board": "Jarun – ulaz",
+    "alight": "Avenija Dubrovnik 10",
+    "walk_board_m": 290,
+    "walk_alight_m": 80,
+    "board_time": 435,
+    "diff_min": -5,
+    "price_eur": 2
+   }
+  ]
+ }
+]
