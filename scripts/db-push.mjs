@@ -1,6 +1,6 @@
 // Applies supabase/migrations/*.sql and seed.sql to the database in DATABASE_URL (.env).
 // Usage: npm run db:push            first time, on an empty Supabase project
-//        npm run db:push -- --reset drops the slice 1 tables and functions first
+//        npm run db:push -- --reset drops the app tables and functions first (auth users stay)
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import pg from 'pg'
@@ -18,8 +18,8 @@ try {
   if (process.argv.includes('--reset')) {
     await client.query(`
       drop function if exists public.match_routes, public.explain_routes, public.fmt_hm,
-        public.fmt_dist, public.walk_m, public.match_settings cascade;
-      drop table if exists public.route_stops, public.routes, public.addresses cascade;`)
+        public.fmt_dist, public.walk_m, public.match_settings, public.profiles_normalize cascade;
+      drop table if exists public.route_stops, public.routes, public.profiles, public.addresses cascade;`)
   }
   const dir = join(root, 'supabase', 'migrations')
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()) {

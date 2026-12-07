@@ -1,5 +1,5 @@
 -- Početni podaci iz prototipa (izmišljeni). Sheme: vidi SPEC-slice-1.md
--- Vozači su tekstualna imena dok ne postoji prijava.
+-- Vozači su izmišljeni profili bez računa (auth_user_id je prazan).
 
 insert into addresses (key, name, geog) values
 ('o1', 'Trešnjevka, Ozaljska 20', st_makepoint(15.9545,45.801)::geography),
@@ -13,21 +13,38 @@ insert into addresses (key, name, geog) values
 ('d3', 'Avenija Dubrovnik 15', st_makepoint(15.993,45.779)::geography),
 ('d4', 'Slavonska avenija 6', st_makepoint(16.025,45.803)::geography);
 
-insert into routes (id, owner_name, rating, rides, car, plate, days, dep_min, seats, price_cents, active) values
-('r1', 'Marija K.', 4.9, 112, 'Škoda Octavia, srebrna', 'ZG 4821-AB', '{0,1,2,3,4}', 445, 3, 250, true),
-('r2', 'Ivan P.', 4.7, 64, 'VW Golf, crni', 'ZG 1190-CD', '{0,1,2,3,4}', 460, 2, 200, true),
-('r3', 'Petra L.', 5, 9, 'Renault Clio, bijeli', 'ZG 7733-EF', '{0,1,2,3,4}', 500, 3, 250, true),
-('r4', 'Tomislav H.', 4.5, 41, 'Opel Astra, plavi', 'ZG 3052-GH', '{0,1,2,3,4}', 455, 2, 200, true),
-('r5', 'Ana B.', 4.8, 87, 'Hyundai i30, siva', 'ZG 6610-IJ', '{0,1,2,3,4}', 450, 3, 250, true),
-('r6', 'Luka M.', 4.8, 53, 'Toyota Yaris, crvena', 'ZG 2287-KL', '{0,1,2,3,4}', 435, 2, 200, true),
-('r7', 'Josip R.', 4.6, 38, 'Ford Focus, siva', 'ZG 9045-MN', '{0,1,2,3,4}', 410, 2, 300, true),
-('r8', 'Nikola Š.', 4.6, 29, 'Peugeot 308, bijeli', 'ZG 5518-OP', '{0,1,2,3,4}', 450, 3, 200, true),
-('r9', 'Maja D.', 4.9, 71, 'Kia Ceed, crna', 'ZG 8821-QR', '{0,1,2,3,4}', 465, 2, 200, true),
-('r10', 'Mario V.', 4.4, 17, 'Fiat Tipo, zeleni', 'ZG 4107-ST', '{0,1,2,3,4}', 480, 0, 200, true),
-('r11', 'Marta V.', 4.9, 58, 'Škoda Fabia, bijela', 'ZG 3399-UV', '{0,1,2,3,4}', 990, 3, 200, true),
-('r12', 'Davor S.', 4.7, 44, 'Seat Leon, siva', 'ZG 7172-WX', '{0,1,2,3,4}', 475, 2, 150, true),
-('r13', 'Filip T.', 4.8, 26, 'Mazda 3, crvena', 'ZG 2640-YZ', '{0,1,2,3,4}', 450, 1, 300, true),
-('r14', 'Sandra G.', 4.7, 35, 'Dacia Duster, smeđa', 'ZG 1984-AA', '{0,1,2,3,4}', 495, 3, 200, true);
+-- Seeded people (cannot sign in). Fixed ids so tests and later slices can refer to them.
+insert into profiles (id, display_name, rating, rides) values
+('00000000-0000-4000-8000-000000000001', 'Marija K.', 4.9, 112),
+('00000000-0000-4000-8000-000000000002', 'Ivan P.', 4.7, 64),
+('00000000-0000-4000-8000-000000000003', 'Petra L.', 5, 9),
+('00000000-0000-4000-8000-000000000004', 'Tomislav H.', 4.5, 41),
+('00000000-0000-4000-8000-000000000005', 'Ana B.', 4.8, 87),
+('00000000-0000-4000-8000-000000000006', 'Luka M.', 4.8, 53),
+('00000000-0000-4000-8000-000000000007', 'Josip R.', 4.6, 38),
+('00000000-0000-4000-8000-000000000008', 'Nikola Š.', 4.6, 29),
+('00000000-0000-4000-8000-000000000009', 'Maja D.', 4.9, 71),
+('00000000-0000-4000-8000-000000000010', 'Mario V.', 4.4, 17),
+('00000000-0000-4000-8000-000000000011', 'Marta V.', 4.9, 58),
+('00000000-0000-4000-8000-000000000012', 'Davor S.', 4.7, 44),
+('00000000-0000-4000-8000-000000000013', 'Filip T.', 4.8, 26),
+('00000000-0000-4000-8000-000000000014', 'Sandra G.', 4.7, 35);
+
+insert into routes (id, owner_id, car, plate, days, dep_min, seats, price_cents, active) values
+('r1', '00000000-0000-4000-8000-000000000001', 'Škoda Octavia, srebrna', 'ZG 4821-AB', '{0,1,2,3,4}', 445, 3, 250, true),
+('r2', '00000000-0000-4000-8000-000000000002', 'VW Golf, crni', 'ZG 1190-CD', '{0,1,2,3,4}', 460, 2, 200, true),
+('r3', '00000000-0000-4000-8000-000000000003', 'Renault Clio, bijeli', 'ZG 7733-EF', '{0,1,2,3,4}', 500, 3, 250, true),
+('r4', '00000000-0000-4000-8000-000000000004', 'Opel Astra, plavi', 'ZG 3052-GH', '{0,1,2,3,4}', 455, 2, 200, true),
+('r5', '00000000-0000-4000-8000-000000000005', 'Hyundai i30, siva', 'ZG 6610-IJ', '{0,1,2,3,4}', 450, 3, 250, true),
+('r6', '00000000-0000-4000-8000-000000000006', 'Toyota Yaris, crvena', 'ZG 2287-KL', '{0,1,2,3,4}', 435, 2, 200, true),
+('r7', '00000000-0000-4000-8000-000000000007', 'Ford Focus, siva', 'ZG 9045-MN', '{0,1,2,3,4}', 410, 2, 300, true),
+('r8', '00000000-0000-4000-8000-000000000008', 'Peugeot 308, bijeli', 'ZG 5518-OP', '{0,1,2,3,4}', 450, 3, 200, true),
+('r9', '00000000-0000-4000-8000-000000000009', 'Kia Ceed, crna', 'ZG 8821-QR', '{0,1,2,3,4}', 465, 2, 200, true),
+('r10', '00000000-0000-4000-8000-000000000010', 'Fiat Tipo, zeleni', 'ZG 4107-ST', '{0,1,2,3,4}', 480, 0, 200, true),
+('r11', '00000000-0000-4000-8000-000000000011', 'Škoda Fabia, bijela', 'ZG 3399-UV', '{0,1,2,3,4}', 990, 3, 200, true),
+('r12', '00000000-0000-4000-8000-000000000012', 'Seat Leon, siva', 'ZG 7172-WX', '{0,1,2,3,4}', 475, 2, 150, true),
+('r13', '00000000-0000-4000-8000-000000000013', 'Mazda 3, crvena', 'ZG 2640-YZ', '{0,1,2,3,4}', 450, 1, 300, true),
+('r14', '00000000-0000-4000-8000-000000000014', 'Dacia Duster, smeđa', 'ZG 1984-AA', '{0,1,2,3,4}', 495, 3, 200, true);
 
 insert into route_stops (route_id, seq, name, geog, offset_min) values
 ('r1', 0, 'Trešnjevački trg', st_makepoint(15.956,45.803)::geography, 0),

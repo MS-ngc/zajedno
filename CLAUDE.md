@@ -16,7 +16,7 @@ Vlasnik proizvoda: Marko (dizajn i produkt). Ti pišeš kod, Marko odlučuje o p
 
 ## Kako se aplikacija sada koristi (odluka 7. 12. 2026.)
 - Aplikacija radi lokalno; Marko je pokreće i jedini je developer. Ništa se ne objavljuje na internetu.
-- Postoji jedan pravi korisnik, Marko, s e-mailom i lozinkom. Račun se upisuje skriptom, bez slanja e-maila. Lozinka nikad ne ide u repozitorij.
+- Postoji jedan pravi korisnik, Marko, s e-mailom i lozinkom. Račun Marko otvara sam u Supabaseu (Add user, Auto Confirm), bez slanja e-maila i bez tajnog ključa na računalu. Lozinka nikad ne ide u repozitorij.
 - Marko je istovremeno putnik i vozač (prekidač "Tražim vožnju" / "Nudim vožnju", kao u prototipu).
 - Svi ostali vozači i putnici su izmišljeni podaci iz seeda. Ono što oni rade (prihvaćanje, odbijanje, istek, Kreni) pokreće se s testne ploče, kao "Simuliraj vozača" i "Simuliraj vožnju" u prototipu. Testna ploča mijenja stvarne podatke u bazi.
 - Sve ostalo radi stvarno: baza, pravila pristupa, zahtjevi, statusi.

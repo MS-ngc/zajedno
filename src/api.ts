@@ -1,11 +1,10 @@
 import { createClient } from '@supabase/supabase-js'
 
-const url = import.meta.env.VITE_LOCAL_DB
-  ? `${location.origin}/local-db`
-  : (import.meta.env.VITE_SUPABASE_URL as string)
-const key = import.meta.env.VITE_LOCAL_DB ? 'local' : (import.meta.env.VITE_SUPABASE_ANON_KEY as string)
+const url = import.meta.env.VITE_SUPABASE_URL as string
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string
 
-export const supabase = createClient(url, key, { auth: { persistSession: false } })
+// Session is kept in the browser so the user stays signed in after closing the app.
+export const supabase = createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } })
 
 export type Address = { key: string; name: string }
 
@@ -14,7 +13,7 @@ export type Query = { from: string; to: string; day: number; time: string; relax
 export type Ride = {
   route_id: string
   owner_name: string
-  rating: number
+  rating: number | null
   rides: number
   car: string
   price_cents: number
@@ -61,4 +60,38 @@ export async function explainRoutes(q: Query): Promise<Explained[]> {
   const { data, error } = await supabase.rpc('explain_routes', args(q))
   if (error) throw error
   return data as Explained[]
+}
+
+export type Profile = { id: string; display_name: string; car: string | null; plate: string | null }
+
+export type SignInResult = 'ok' | 'wrong' | 'offline'
+
+export async function signIn(email: string, password: string): Promise<SignInResult> {
+  try {
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+    if (!error) return 'ok'
+    return error.status === 400 ? 'wrong' : 'offline'
+  } catch {
+    return 'offline'
+  }
+}
+
+export async function signOut() {
+  await supabase.auth.signOut()
+}
+
+/** The signed-in user's profile, or null if they have not created one yet. */
+export async function getMyProfile(): Promise<Profile | null> {
+  const { data, error } = await supabase.from('profiles').select('id, display_name, car, plate').maybeSingle()
+  if (error) throw error
+  return data as Profile | null
+}
+
+export async function saveProfile(userId: string, p: { display_name: string; car: string | null; plate: string | null }) {
+  const { data: existing } = await supabase.from('profiles').select('id').maybeSingle()
+  const { data, error } = existing
+    ? await supabase.from('profiles').update(p).eq('id', existing.id).select('id, display_name, car, plate').single()
+    : await supabase.from('profiles').insert({ ...p, auth_user_id: userId }).select('id, display_name, car, plate').single()
+  if (error) throw error
+  return data as Profile
 }
