@@ -10,9 +10,17 @@ Vlasnik proizvoda: Marko (dizajn i produkt). Ti pišeš kod, Marko odlučuje o p
 
 ## Stack
 - TypeScript, React, Vite, PWA (installable, bez native koda).
-- Supabase: Postgres + PostGIS, phone OTP prijava, Row Level Security.
+- Supabase: Postgres + PostGIS, prijava e-mailom i lozinkom, Row Level Security.
 - Poklapanje se računa u bazi (SQL funkcija), ne u klijentu.
-- Karte i autocomplete adresa dolaze kasnije; u prvom komadu adrese su iz tablice `addresses`.
+- Prava pretraga adresa i karta na OpenStreetMap podacima (besplatno, bez ključa). U prvom komadu adrese su još iz tablice `addresses`.
+
+## Kako se aplikacija sada koristi (odluka 7. 12. 2026.)
+- Aplikacija radi lokalno; Marko je pokreće i jedini je developer. Ništa se ne objavljuje na internetu.
+- Postoji jedan pravi korisnik, Marko, s e-mailom i lozinkom. Račun se upisuje skriptom, bez slanja e-maila. Lozinka nikad ne ide u repozitorij.
+- Marko je istovremeno putnik i vozač (prekidač "Tražim vožnju" / "Nudim vožnju", kao u prototipu).
+- Svi ostali vozači i putnici su izmišljeni podaci iz seeda. Ono što oni rade (prihvaćanje, odbijanje, istek, Kreni) pokreće se s testne ploče, kao "Simuliraj vozača" i "Simuliraj vožnju" u prototipu. Testna ploča mijenja stvarne podatke u bazi.
+- Sve ostalo radi stvarno: baza, pravila pristupa, zahtjevi, statusi.
+- Izvan opsega dok Marko ne kaže drugačije: pravna pitanja, provjera vozača, objava na internetu, obavijesti, više korisnika. Redoslijed komada je u `ROADMAP.md`.
 
 ## Odluke koje se ne mijenjaju bez Marka
 - Fiksne točke ukrcaja: putnik ulazi samo na točkama koje je vozač odredio.
@@ -31,6 +39,6 @@ Referenca je `prototype.html` (klikabilni prototip): otvori ga u pregledniku i p
 
 ## Radni dogovor
 - Radi u malim koracima i nakon svakog predloži commit.
-- Ništa ne dodaji izvan trenutnog komada (`SPEC-slice-1.md`). Ako vidiš da nešto fali, napiši to Marku umjesto da gradiš.
+- Ništa ne dodaji izvan trenutnog komada (najnoviji `SPEC-slice-N.md`). Ako vidiš da nešto fali, napiši to Marku umjesto da gradiš.
 - Za svaku funkciju prvo napiši test, pa kod. Za poklapanje testovi su u `expected.json`.
 - Ne spremaj ključeve ni lozinke u repozitorij.
