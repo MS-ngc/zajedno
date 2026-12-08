@@ -2,7 +2,7 @@ import { beforeAll, afterAll, describe, expect, it } from 'vitest'
 import type { PGlite } from '@electric-sql/pglite'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { freshDb } from './db'
+import { freshDb, P, SEED_POINTS } from './db'
 
 type Expected = {
   id: string
@@ -29,6 +29,7 @@ const searches: Expected[] = JSON.parse(
 )
 // expected.json gives a weekday (0 = Monday); searches run in the week of Monday 4 January 2027.
 const dateOf = (day: number) => `2027-01-${String(4 + day).padStart(2, '0')}`
+const pts = (key: string) => [SEED_POINTS[key].lat, SEED_POINTS[key].lng]
 const toMin = (t: string) => {
   const [h, m] = t.split(':').map(Number)
   return h * 60 + m
@@ -44,16 +45,16 @@ afterAll(async () => {
 
 async function match(q: { from: string; to: string; day: number; time: string; relaxed: boolean }) {
   const { rows } = await db.query<any>(
-    `select * from match_routes($1, $2, $3, $4, $5)`,
-    [q.from, q.to, dateOf(q.day), toMin(q.time), q.relaxed],
+    `select * from match_routes($1, $2, $3, $4, $5, $6, $7)`,
+    [...pts(q.from), ...pts(q.to), dateOf(q.day), toMin(q.time), q.relaxed],
   )
   return rows
 }
 
 async function explain(q: { from: string; to: string; day: number; time: string; relaxed?: boolean }) {
   const { rows } = await db.query<any>(
-    `select route_id, owner_name, shown, reasons from explain_routes($1, $2, $3, $4, $5)`,
-    [q.from, q.to, dateOf(q.day), toMin(q.time), q.relaxed ?? false],
+    `select route_id, owner_name, shown, reasons from explain_routes($1, $2, $3, $4, $5, $6, $7)`,
+    [...pts(q.from), ...pts(q.to), dateOf(q.day), toMin(q.time), q.relaxed ?? false],
   )
   return Object.fromEntries(rows.map((r) => [r.route_id, r]))
 }
@@ -142,7 +143,7 @@ describe('explain_routes says why a ride is or is not shown', () => {
 
   it('declined ride is not shown for that passenger', async () => {
     const { rows } = await db.query<any>(
-      `select reasons from explain_routes('o1', 'd1', '2027-01-04', 450, false, array['r13'])`,
+      `select reasons from explain_routes(${P.o1}, ${P.d1}, '2027-01-04', 450, false, array['r13'])`,
     )
     expect(rows.flatMap((r) => r.reasons)).toContain('Vozač je odbio tvoj zahtjev')
   })
@@ -161,7 +162,7 @@ describe('ride on a date', () => {
   const A = { from: 'o1', to: 'd1', day: 0, time: '07:30' }
 
   it('the weekday comes from the date (Saturday 9 January 2027 has no rides)', async () => {
-    const { rows } = await db.query<any>(`select * from match_routes('o1', 'd1', '2027-01-09', 450)`)
+    const { rows } = await db.query<any>(`select * from match_routes(${P.o1}, ${P.d1}, '2027-01-09', 450)`)
     expect(rows).toEqual([])
   })
 
@@ -190,8 +191,22 @@ describe('ride on a date', () => {
   })
 
   it('seats are the free seats for that date', async () => {
-    const { rows } = await db.query<any>(`select route_id, seats from match_routes('o1', 'd1', '2027-01-04', 450) where route_id = 'r1'`)
+    const { rows } = await db.query<any>(`select route_id, seats from match_routes(${P.o1}, ${P.d1}, '2027-01-04', 450) where route_id = 'r1'`)
     const { rows: car } = await db.query<any>(`select seats from routes where id = 'r1'`)
     expect(rows[0].seats).toBe(car[0].seats)
+  })
+})
+
+describe('search with any coordinates (slice 3b)', () => {
+  it('a real address (Radnička cesta 80 from OpenStreetMap) finds the same drivers as test address d1', async () => {
+    const { rows } = await db.query<any>(
+      `select owner_name, walk_alight_m from match_routes(${P.o1}, 45.8008326, 16.0071297, '2027-01-04', 450)`,
+    )
+    expect(rows.map((r) => r.owner_name)).toEqual(['Filip T.', 'Marija K.', 'Ivan P.'])
+  })
+
+  it('an address with no route nearby finds nothing', async () => {
+    const { rows } = await db.query<any>(`select * from match_routes(45.33, 14.44, ${P.d1}, '2027-01-04', 450)`)
+    expect(rows).toEqual([])
   })
 })

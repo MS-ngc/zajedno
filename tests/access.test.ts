@@ -1,7 +1,7 @@
 // Slice 2: sign-in, profiles and access per user (SPEC-slice-2.md, "Provjera").
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { PGlite } from '@electric-sql/pglite'
-import { as, freshDb } from './db'
+import { as, freshDb, P } from './db'
 
 const A = '00000000-0000-4000-a000-00000000000a'
 const B = '00000000-0000-4000-a000-00000000000b'
@@ -22,8 +22,8 @@ describe('not signed in (anon)', () => {
     await expect(as(db, null, 'select * from addresses')).rejects.toThrow(/permission denied/)
   })
   it('cannot search', async () => {
-    await expect(as(db, null, `select * from match_routes('o1', 'd1', '2027-01-04', 450)`)).rejects.toThrow(/permission denied/)
-    await expect(as(db, null, `select * from explain_routes('o1', 'd1', '2027-01-04', 450)`)).rejects.toThrow(/permission denied/)
+    await expect(as(db, null, `select * from match_routes(${P.o1}, ${P.d1}, '2027-01-04', 450)`)).rejects.toThrow(/permission denied/)
+    await expect(as(db, null, `select * from explain_routes(${P.o1}, ${P.d1}, '2027-01-04', 450)`)).rejects.toThrow(/permission denied/)
   })
   it('cannot read profiles', async () => {
     await expect(as(db, null, 'select * from profiles')).rejects.toThrow(/permission denied/)
@@ -33,7 +33,7 @@ describe('not signed in (anon)', () => {
 describe('signed in user', () => {
   it('reads addresses and searches with the slice 1 results', async () => {
     expect(await as(db, A, 'select key from addresses')).toHaveLength(10)
-    const rows = await as(db, A, `select owner_name from match_routes('o1', 'd1', '2027-01-04', 450)`)
+    const rows = await as(db, A, `select owner_name from match_routes(${P.o1}, ${P.d1}, '2027-01-04', 450)`)
     expect(rows.map((r) => r.owner_name)).toEqual(['Filip T.', 'Marija K.', 'Ivan P.'])
   })
 
@@ -70,7 +70,7 @@ describe('signed in user', () => {
   it('cannot read routes, stops or plates', async () => {
     await expect(as(db, A, 'select plate from routes')).rejects.toThrow(/permission denied/)
     await expect(as(db, A, 'select * from route_stops')).rejects.toThrow(/permission denied/)
-    const cols = await as(db, A, `select * from explain_routes('o1', 'd1', '2027-01-04', 450)`)
+    const cols = await as(db, A, `select * from explain_routes(${P.o1}, ${P.d1}, '2027-01-04', 450)`)
     expect(Object.keys(cols[0])).not.toContain('plate')
     expect(JSON.stringify(cols)).not.toMatch(/ZG \d{4}-[A-Z]{2}/)
   })
@@ -113,12 +113,12 @@ describe('search rules that depend on the user', () => {
     const { rows } = await db.query<any>(`select owner_id from routes where id = 'r13'`)
     await db.query(`update routes set owner_id = $1 where id = 'r13'`, [me])
     try {
-      const ex = await as(db, A, `select route_id, shown, reasons from explain_routes('o1', 'd1', '2027-01-04', 450)`)
+      const ex = await as(db, A, `select route_id, shown, reasons from explain_routes(${P.o1}, ${P.d1}, '2027-01-04', 450)`)
       const r13 = ex.find((r) => r.route_id === 'r13')
       expect(r13.shown).toBe(false)
       expect(r13.reasons).toContain('Tvoja vlastita ruta')
       // Someone else still sees it.
-      const forB = await as(db, B, `select route_id from match_routes('o1', 'd1', '2027-01-04', 450)`)
+      const forB = await as(db, B, `select route_id from match_routes(${P.o1}, ${P.d1}, '2027-01-04', 450)`)
       expect(forB.map((r) => r.route_id)).toContain('r13')
     } finally {
       await db.query(`update routes set owner_id = $1 where id = 'r13'`, [rows[0].owner_id])
@@ -131,7 +131,7 @@ describe('search rules that depend on the user', () => {
     )
     await db.query(`update profiles set rating = null where id = $1`, [rows[0].id])
     try {
-      const res = await as(db, A, `select route_id, rating from match_routes('o1', 'd1', '2027-01-04', 450)`)
+      const res = await as(db, A, `select route_id, rating from match_routes(${P.o1}, ${P.d1}, '2027-01-04', 450)`)
       expect(res.find((r) => r.route_id === 'r13').rating).toBeNull()
     } finally {
       await db.query(`update profiles set rating = $2 where id = $1`, [rows[0].id, rows[0].rating])

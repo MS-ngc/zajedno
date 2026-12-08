@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
-import { rideMap, type MapPoint, type Query, type Ride } from './api'
+import { routeStops, type Query, type Ride, type Stop } from './api'
 import { eur, hm, rating, seatsText } from './format'
 import { Icon } from './icons'
 
 type Props = { ride: Ride; query: Query; onBack: () => void }
 
 export function RideDetail({ ride: r, query, onBack }: Props) {
-  const [points, setPoints] = useState<MapPoint[] | null>(null)
+  const [stops, setStops] = useState<Stop[] | null>(null)
   const [mapError, setMapError] = useState(false)
 
   useEffect(() => {
-    rideMap(r.route_id, query.from, query.to).then(setPoints, () => setMapError(true))
-  }, [r.route_id, query.from, query.to])
+    routeStops(r.route_id).then(setStops, () => setMapError(true))
+  }, [r.route_id])
 
   return (
     <main className="screen">
@@ -20,8 +20,8 @@ export function RideDetail({ ride: r, query, onBack }: Props) {
         <h1>Detalji vožnje</h1>
       </div>
       <div className="body">
-        {points ? (
-          <SchematicMap points={points} boardSeq={r.board_seq} alightSeq={r.alight_seq} />
+        {stops ? (
+          <SchematicMap from={query.from} to={query.to} stops={stops} boardSeq={r.board_seq} alightSeq={r.alight_seq} />
         ) : (
           <div className="map mapwait" aria-hidden={!mapError}>
             {mapError && <span className="muted">Karta se ne može učitati.</span>}
@@ -63,13 +63,12 @@ export function RideDetail({ ride: r, query, onBack }: Props) {
 }
 
 // Schematic map from the prototype (mapSvg): not to scale, no map tiles.
-function SchematicMap({ points, boardSeq, alightSeq }: { points: MapPoint[]; boardSeq: number; alightSeq: number }) {
-  const from = points.find((p) => p.kind === 'from')
-  const to = points.find((p) => p.kind === 'to')
-  const stops = points.filter((p) => p.kind === 'stop').sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0))
+type Pt = { lat: number; lng: number }
+
+function SchematicMap({ from, to, stops, boardSeq, alightSeq }: { from: Pt; to: Pt; stops: Stop[]; boardSeq: number; alightSeq: number }) {
   const b = stops.find((s) => s.seq === boardSeq)
   const a = stops.find((s) => s.seq === alightSeq)
-  if (!from || !to || !a || !b) return null
+  if (!a || !b) return null
 
   const W = 340, H = 170, P = 26
   const all = [from, to, ...stops]
@@ -79,8 +78,8 @@ function SchematicMap({ points, boardSeq, alightSeq }: { points: MapPoint[]; boa
   const dx = Math.max((lng1 - lng0) * c, 1e-4), dy = Math.max(lat1 - lat0, 1e-4)
   const k = Math.min((W - 2 * P) / dx, (H - 2 * P) / dy)
   const ox = (W - dx * k) / 2, oy = (H - dy * k) / 2
-  const X = (p: MapPoint) => ox + (p.lng - lng0) * c * k
-  const Y = (p: MapPoint) => H - oy - (p.lat - lat0) * k
+  const X = (p: Pt) => ox + (p.lng - lng0) * c * k
+  const Y = (p: Pt) => H - oy - (p.lat - lat0) * k
 
   return (
     <div>

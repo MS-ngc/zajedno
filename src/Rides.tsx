@@ -1,17 +1,22 @@
 import { useEffect, useState } from 'react'
+import { AddressField } from './AddressField'
 import {
-  explainRoutes, listAddresses, matchRoutes,
-  type Address, type Explained, type Profile, type Query, type Ride,
+  explainRoutes, matchRoutes, testAddresses,
+  type Explained, type Profile, type Query, type Ride,
 } from './api'
 import { dateOptions, dateText, diffText, eur, hm, rating, seatsText } from './format'
 import { Icon, Logo } from './icons'
+import type { Place } from './places'
 import { RideDetail } from './RideDetail'
 
 type Screen = 'search' | 'results' | 'none' | 'detail'
 
 export function Rides({ profile, onOpenProfile }: { profile: Profile; onOpenProfile: () => void }) {
-  const [addresses, setAddresses] = useState<Address[]>([])
-  const [q, setQ] = useState<Query>(() => ({ from: 'o1', to: 'd1', date: dateOptions()[1].value, time: '07:30', relaxed: false }))
+  const [tests, setTests] = useState<Place[]>([])
+  // From and to stay empty until an address is chosen; the first visit starts with two test addresses.
+  const [from, setFrom] = useState<Place | null>(null)
+  const [to, setTo] = useState<Place | null>(null)
+  const [q, setQ] = useState<Omit<Query, 'from' | 'to'> & Partial<Query>>(() => ({ date: dateOptions()[1].value, time: '07:30', relaxed: false }))
   const [screen, setScreen] = useState<Screen>('search')
   const [rides, setRides] = useState<Ride[]>([])
   const [log, setLog] = useState<Explained[]>([])
@@ -20,11 +25,18 @@ export function Rides({ profile, onOpenProfile }: { profile: Profile; onOpenProf
   const [selected, setSelected] = useState<Ride | null>(null)
 
   useEffect(() => {
-    listAddresses().then(setAddresses, () => setError('Adrese se ne mogu učitati. Provjeri vezu.'))
+    testAddresses().then(
+      (t) => {
+        setTests(t)
+        setFrom((f) => f ?? t[0] ?? null)
+        setTo((d) => d ?? t.find((x) => x.name === 'Radnička cesta 80') ?? null)
+      },
+      () => setError('Testne adrese se ne mogu učitati. Provjeri vezu.'),
+    )
   }, [])
 
-  const name = (key: string) => addresses.find((a) => a.key === key)?.name ?? key
   const edit = (patch: Partial<Query>) => setQ({ ...q, ...patch, relaxed: false })
+  const done = q.from && q.to ? (q as Query) : null
 
   async function search(query: Query) {
     setBusy(true)
@@ -42,8 +54,8 @@ export function Rides({ profile, onOpenProfile }: { profile: Profile; onOpenProf
     }
   }
 
-  if (screen === 'detail' && selected) {
-    return <RideDetail ride={selected} query={q} onBack={() => setScreen('results')} />
+  if (screen === 'detail' && selected && done) {
+    return <RideDetail ride={selected} query={done} onBack={() => setScreen('results')} />
   }
 
   if (screen === 'search') {
@@ -52,16 +64,9 @@ export function Rides({ profile, onOpenProfile }: { profile: Profile; onOpenProf
         <div className="brandbar"><Logo />Zajedno<button className="avbtn" aria-label="Tvoj profil" onClick={onOpenProfile}>{profile.display_name[0]}</button></div>
         <div className="appbar"><h1>Kamo i kada?</h1></div>
         <div className="body">
-          <label className="f">Odakle
-            <select className="in" value={q.from} onChange={(e) => edit({ from: e.target.value })}>
-              {addresses.map((a) => <option key={a.key} value={a.key}>{a.name}</option>)}
-            </select>
-          </label>
-          <label className="f">Kamo
-            <select className="in" value={q.to} onChange={(e) => edit({ to: e.target.value })}>
-              {addresses.map((a) => <option key={a.key} value={a.key}>{a.name}</option>)}
-            </select>
-          </label>
+          <AddressField label="Odakle" value={from} onChange={setFrom} testPlaces={tests.filter((t) => t !== to)} />
+          <AddressField label="Kamo" value={to} onChange={setTo} testPlaces={tests.filter((t) => t !== from)} />
+          <p className="attr">Adrese: © OpenStreetMap</p>
           <div className="two">
             <label className="f">Datum
               <select className="in" value={q.date} onChange={(e) => edit({ date: e.target.value })}>
@@ -75,7 +80,8 @@ export function Rides({ profile, onOpenProfile }: { profile: Profile; onOpenProf
           {error && <p className="err" role="alert">{error}</p>}
         </div>
         <div className="foot">
-          <button className="btn" disabled={busy || !q.time} onClick={() => search({ ...q, relaxed: false })}>
+          {(!from || !to) && <p className="muted">Odaberi adresu s popisa za Odakle i Kamo.</p>}
+          <button className="btn" disabled={busy || !q.time || !from || !to} onClick={() => from && to && search({ ...q, from, to, relaxed: false })}>
             {busy ? 'Tražim…' : 'Pronađi vožnju'}
           </button>
         </div>
@@ -100,7 +106,7 @@ export function Rides({ profile, onOpenProfile }: { profile: Profile; onOpenProf
               : `Za ${dateText(q.date)} u ${q.time} nema vožnje na tvojoj relaciji.`}
           </p>
           {!q.relaxed && (
-            <button className="btn sec" disabled={busy} onClick={() => search({ ...q, relaxed: true })}>
+            <button className="btn sec" disabled={busy} onClick={() => done && search({ ...done, relaxed: true })}>
               Proširi pretragu (±30 min, 1 km)
             </button>
           )}
@@ -115,7 +121,7 @@ export function Rides({ profile, onOpenProfile }: { profile: Profile; onOpenProf
     <main className="screen">
       <div className="appbar">
         {back}
-        <h1>Vožnje za {dateText(q.date)} · {q.time}<span className="sub">{name(q.from)} → {name(q.to)}</span></h1>
+        <h1>Vožnje za {dateText(q.date)} · {q.time}<span className="sub">{q.from?.name} → {q.to?.name}</span></h1>
       </div>
       <div className="body">
         {q.relaxed && <div className="muted">Proširena pretraga: do 1 km hoda i ±30 min.</div>}

@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import type { Place } from './places'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string
@@ -6,10 +7,8 @@ const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string
 // Session is kept in the browser so the user stays signed in after closing the app.
 export const supabase = createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } })
 
-export type Address = { key: string; name: string }
-
 /** date is a local calendar date, 'YYYY-MM-DD'. */
-export type Query = { from: string; to: string; date: string; time: string; relaxed: boolean }
+export type Query = { from: Place; to: Place; date: string; time: string; relaxed: boolean }
 
 export type Ride = {
   route_id: string
@@ -37,20 +36,20 @@ const toMin = (t: string) => {
 }
 
 const args = (q: Query) => ({
-  from_key: q.from,
-  to_key: q.to,
+  from_lat: q.from.lat,
+  from_lng: q.from.lng,
+  to_lat: q.to.lat,
+  to_lng: q.to.lng,
   ride_date: q.date,
   time_min: toMin(q.time),
   relaxed: q.relaxed,
 })
 
-export async function listAddresses(): Promise<Address[]> {
-  const { data, error } = await supabase.from('addresses').select('key, name')
+/** The seed test addresses (start points first). The made-up routes run near them. */
+export async function testAddresses(): Promise<Place[]> {
+  const { data, error } = await supabase.rpc('test_addresses')
   if (error) throw error
-  // Test data: start points (o*) before destinations (d*), as in the prototype.
-  return (data as Address[]).sort(
-    (a, b) => Number(a.key[0] !== 'o') - Number(b.key[0] !== 'o') || a.key.localeCompare(b.key, 'en', { numeric: true }),
-  )
+  return (data as { name: string; lat: number; lng: number }[]).map(({ name, lat, lng }) => ({ name, lat, lng }))
 }
 
 export async function matchRoutes(q: Query): Promise<Ride[]> {
@@ -99,10 +98,11 @@ export async function saveProfile(userId: string, p: { display_name: string; car
   return data as Profile
 }
 
-export type MapPoint = { kind: 'from' | 'to' | 'stop'; seq: number | null; name: string; lat: number; lng: number }
+export type Stop = { seq: number; name: string; lat: number; lng: number }
 
-export async function rideMap(routeId: string, from: string, to: string): Promise<MapPoint[]> {
-  const { data, error } = await supabase.rpc('ride_map', { route_id: routeId, from_key: from, to_key: to })
+/** Stops of an active route, in order, for the schematic map. */
+export async function routeStops(routeId: string): Promise<Stop[]> {
+  const { data, error } = await supabase.rpc('ride_map', { route_id: routeId })
   if (error) throw error
-  return data as MapPoint[]
+  return data as Stop[]
 }

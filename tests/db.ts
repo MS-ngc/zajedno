@@ -48,3 +48,12 @@ export async function as<T = any>(db: PGlite, user: string | null, sql: string, 
     await db.query(`select set_config('request.jwt.claims', '', false)`)
   }
 }
+
+/** Coordinates of the seed test addresses, read from seed.sql: P.o1 is "45.801, 15.9545". */
+export const SEED_POINTS: Record<string, { lat: number; lng: number }> = Object.fromEntries(
+  [...readFileSync(join(root, 'seed.sql'), 'utf8').matchAll(/\('([od]\d)', '[^']*', st_makepoint\(([\d.]+),([\d.]+)\)/g)]
+    .map((m) => [m[1], { lng: Number(m[2]), lat: Number(m[3]) }]),
+)
+export const P: Record<string, string> = Object.fromEntries(
+  Object.entries(SEED_POINTS).map(([k, p]) => [k, `${p.lat}, ${p.lng}`]),
+)

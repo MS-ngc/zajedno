@@ -36,7 +36,9 @@ const report = (ok, text) => {
 const anon = createClient(url, key, { auth: { persistSession: false } })
 const a1 = await anon.from('addresses').select('key')
 report(!!a1.error || a1.data.length === 0, 'not signed in: addresses are not readable')
-const a2 = await anon.rpc('match_routes', { from_key: 'o1', to_key: 'd1', ride_date: '2027-01-04', time_min: 450 })
+const a2 = await anon.rpc('match_routes', {
+  from_lat: 45.801, from_lng: 15.9545, to_lat: 45.8, to_lng: 16.008, ride_date: '2027-01-04', time_min: 450,
+})
 report(!!a2.error, 'not signed in: search is refused')
 
 // 2. Signed in
@@ -53,9 +55,12 @@ const searches = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'expect
 const toMin = (t) => t.split(':').map(Number).reduce((h, m) => h * 60 + m)
 // expected.json gives a weekday (0 = Monday); use the week of Monday 4 January 2027.
 const dateOf = (day) => `2027-01-0${4 + day}`
+const { data: tests, error: testsError } = await supabase.rpc('test_addresses')
+report(!testsError && tests.length === 10, 'signed in: 10 test addresses with coordinates')
+const pt = Object.fromEntries((tests ?? []).map((t) => [t.key, t]))
 for (const s of searches) {
   const { data, error } = await supabase.rpc('match_routes', {
-    from_key: s.from, to_key: s.to, ride_date: dateOf(s.day), time_min: toMin(s.time), relaxed: s.relaxed,
+    from_lat: pt[s.from]?.lat, from_lng: pt[s.from]?.lng, to_lat: pt[s.to]?.lat, to_lng: pt[s.to]?.lng, ride_date: dateOf(s.day), time_min: toMin(s.time), relaxed: s.relaxed,
   })
   if (error) {
     report(false, `search ${s.id}: ${error.message}`)
