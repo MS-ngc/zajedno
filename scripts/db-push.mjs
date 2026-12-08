@@ -29,8 +29,10 @@ try {
         public.along, public.dist_m, public.my_profile_id, public.request_settings, public.ride_start, public.today_zg,
         public.request_deadline, public.live_status, public.expire_requests, public.settle_request, public.request_ride,
         public.my_requests, public.cancel_request, public.mark_seen, public.sim_driver_decide, public.route_requests,
-        public.decide_request, public.sim_passenger_request, public.sim_expire, public.cancel_passengers cascade;
-      drop table if exists public.ride_requests, public.route_cancellations, public.route_stops, public.routes, public.profiles, public.addresses cascade;`)
+        public.decide_request, public.sim_passenger_request, public.sim_expire, public.cancel_passengers, public.complete_run,
+        public.close_old_runs, public.run_in_progress, public.my_route, public.my_run, public.today_rides, public.ride_view,
+        public.start_ride, public.arrive_at_stop, public.depart_stop, public.finish_ride, public.sim_today_passenger cascade;
+      drop table if exists public.ride_runs, public.ride_requests, public.route_cancellations, public.route_stops, public.routes, public.profiles, public.addresses cascade;`)
   }
   const dir = join(root, 'supabase', 'migrations')
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.sql') && (!from || f >= from)).sort()) {

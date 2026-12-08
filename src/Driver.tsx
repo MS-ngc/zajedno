@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   cancelRideDay, decideRequest, myRoutes, publishRoute, restoreRideDay, routeRequests, setRouteActive, simExpire,
-  simPassengerRequest, stopCandidates, stopsAlong, testAddresses,
-  UserError, type Candidate, type IncomingRequest, type MyRoute, type Profile,
+  simPassengerRequest, simTodayPassenger, stopCandidates, stopsAlong, testAddresses, todayRides,
+  UserError, type Candidate, type IncomingRequest, type MyRoute, type Profile, type TodayRide,
 } from './api'
 import { AddressField } from './AddressField'
+import { DriverRide } from './DriverRide'
 import { DAYS, dateOptions, dateText, daysText, eur, hm, rating, weekday } from './format'
 import { Icon } from './icons'
 import type { Place } from './places'
@@ -16,13 +17,18 @@ const message = (e: unknown) => (e instanceof UserError ? e.message : 'Nešto ni
 
 /** Nudim vožnju: Moje rute, Nova ruta (five steps) and the confirmation. */
 export function Driver({ top, profile, onOpenProfile }: Props) {
-  const [screen, setScreen] = useState<'list' | 'new' | 'done'>('list')
+  const [screen, setScreen] = useState<'list' | 'new' | 'done' | 'ride'>('list')
+  const [today, setToday] = useState<TodayRide[]>([])
+  const [ride, setRide] = useState<TodayRide | null>(null)
   const [routes, setRoutes] = useState<MyRoute[] | null>(null)
   const [reqs, setReqs] = useState<IncomingRequest[]>([])
   const [error, setError] = useState('')
   const [panel, setPanel] = useState({ busy: false, error: '' })
 
-  const loadReqs = () => routeRequests().then(setReqs, (e) => setError(message(e)))
+  const loadReqs = () => {
+    todayRides().then(setToday, (e) => setError(message(e)))
+    return routeRequests().then(setReqs, (e) => setError(message(e)))
+  }
   const load = () => {
     loadReqs()
     return myRoutes().then((r) => { setRoutes(r); setError('') }, (e) => setError(message(e)))
@@ -54,6 +60,9 @@ export function Driver({ top, profile, onOpenProfile }: Props) {
 
   const pending = reqs.filter((q) => q.status === 'pending').length
 
+  if (screen === 'ride' && ride) {
+    return <DriverRide routeId={ride.route_id} date={ride.ride_date} onBack={() => { setScreen('list'); load() }} />
+  }
   if (screen === 'new') return <NewRoute onBack={() => setScreen('list')} onDone={() => { setScreen('done'); load() }} />
   if (screen === 'done') {
     return (
@@ -76,16 +85,31 @@ export function Driver({ top, profile, onOpenProfile }: Props) {
       <div className="body">
         {error && <p className="err" role="alert">{error}</p>}
         {routes && !routes.length && <p className="muted">Još nemaš objavljenih ruta.</p>}
+        {today.map((t) => (
+          <button key={t.route_id} type="button" className="card" onClick={() => { setRide(t); setScreen('ride') }}>
+            <div className="row">
+              <div className="grow">
+                <div className="name">Današnja vožnja{t.started ? ' · u tijeku' : ''}</div>
+                <div className="muted">
+                  {dateText(t.ride_date).split(' ')[0]} · {hm(t.dep_min)} · {t.passengers} {t.passengers === 1 ? 'putnik' : 'putnika'}
+                </div>
+                <div className="muted">{t.first_stop} → {t.last_stop}</div>
+              </div>
+              <span className="pill">Otvori</span>
+            </div>
+          </button>
+        ))}
         {reqs.length > 0 && <div className="sect">Zahtjevi{pending ? ` (${pending})` : ''}</div>}
         {reqs.map((q) => <RequestCard key={q.id} req={q} onChanged={load} />)}
         {routes && routes.length > 0 && reqs.length > 0 && <div className="sect">Rute</div>}
         {routes?.map((r) => <RouteCard key={r.id} route={r} reqs={reqs.filter((q) => q.route_id === r.id)} onChanged={load} />)}
         <div className="testpanel">
           <h2>Testna ploča: Simuliraj putnika</h2>
-          <p>Izmišljeni putnik šalje zahtjev za tvoju najbližu vožnju. Mijenja stvarne podatke u bazi.</p>
+          <p>"Novi zahtjev": izmišljeni putnik traži mjesto na tvojoj najbližoj vožnji. "Putnik za danas": odmah potvrđeno mjesto na današnjoj vožnji, u bilo koje doba dana. Mijenja stvarne podatke u bazi.</p>
           <div className="pb">
             <button className="p" disabled={panel.busy} onClick={() => testPanel(simPassengerRequest)}>Novi zahtjev</button>
             <button disabled={panel.busy || !pending} onClick={() => testPanel(simExpire)}>Istek 15 min</button>
+            <button disabled={panel.busy} onClick={() => testPanel(simTodayPassenger)}>Putnik za danas</button>
           </div>
           {panel.error && <p className="err" role="alert">{panel.error}</p>}
         </div>

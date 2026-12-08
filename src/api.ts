@@ -286,3 +286,82 @@ export async function simExpire() {
   const { error } = await supabase.rpc('sim_expire')
   if (error) fail(error)
 }
+
+// Today's ride, driver side (slice 5a).
+
+export type TodayRide = {
+  route_id: string
+  ride_date: string
+  dep_min: number
+  first_stop: string
+  last_stop: string
+  passengers: number
+  started: boolean
+}
+
+export type RideRun = {
+  started_at: string
+  at_seq: number | null
+  at_time: string | null
+  departed: boolean
+  finished_at: string | null
+}
+export type RideStop = { seq: number; name: string; offset_min: number; lat: number; lng: number; boarding: number }
+export type RidePassenger = {
+  id: string
+  name: string
+  rating: number | null
+  board_seq: number
+  board_stop: string
+  board_min: number
+  alight_stop: string
+  status: 'accepted' | 'completed' | 'cancelled'
+  rode: boolean | null
+}
+export type RideView = {
+  route_id: string
+  ride_date: string
+  dep_min: number
+  price_cents: number
+  run: RideRun | null
+  stops: RideStop[]
+  passengers: RidePassenger[]
+}
+
+export async function todayRides(): Promise<TodayRide[]> {
+  const { data, error } = await supabase.rpc('today_rides')
+  if (error) fail(error)
+  return data as TodayRide[]
+}
+
+export async function rideView(routeId: string, date: string): Promise<RideView> {
+  const { data, error } = await supabase.rpc('ride_view', { route_id: routeId, ride_date: date })
+  if (error) fail(error)
+  return data as RideView
+}
+
+export async function startRide(routeId: string, date: string) {
+  const { error } = await supabase.rpc('start_ride', { route_id: routeId, ride_date: date })
+  if (error) fail(error)
+}
+
+export async function arriveAtStop(routeId: string, date: string, seq: number) {
+  const { error } = await supabase.rpc('arrive_at_stop', { route_id: routeId, ride_date: date, seq })
+  if (error) fail(error)
+}
+
+export async function departStop(routeId: string, date: string) {
+  const { error } = await supabase.rpc('depart_stop', { route_id: routeId, ride_date: date })
+  if (error) fail(error)
+}
+
+export async function finishRide(routeId: string, date: string, noShow: string[]) {
+  const { error } = await supabase.rpc('finish_ride', { route_id: routeId, ride_date: date, no_show: noShow })
+  if (error) fail(error)
+}
+
+/** Test panel: a made-up passenger with a confirmed seat on today's ride. Changes real data. */
+export async function simTodayPassenger() {
+  const { error } = await supabase.rpc('sim_today_passenger')
+  if (error) fail(error)
+}
