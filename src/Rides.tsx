@@ -3,7 +3,7 @@ import {
   explainRoutes, listAddresses, matchRoutes,
   type Address, type Explained, type Profile, type Query, type Ride,
 } from './api'
-import { DAYS, DAYS_FULL, diffText, eur, hm, rating, seatsText } from './format'
+import { dateOptions, dateText, diffText, eur, hm, rating, seatsText } from './format'
 import { Icon, Logo } from './icons'
 import { RideDetail } from './RideDetail'
 
@@ -11,7 +11,7 @@ type Screen = 'search' | 'results' | 'none' | 'detail'
 
 export function Rides({ profile, onOpenProfile }: { profile: Profile; onOpenProfile: () => void }) {
   const [addresses, setAddresses] = useState<Address[]>([])
-  const [q, setQ] = useState<Query>({ from: 'o1', to: 'd1', day: 0, time: '07:30', relaxed: false })
+  const [q, setQ] = useState<Query>(() => ({ from: 'o1', to: 'd1', date: dateOptions()[1].value, time: '07:30', relaxed: false }))
   const [screen, setScreen] = useState<Screen>('search')
   const [rides, setRides] = useState<Ride[]>([])
   const [log, setLog] = useState<Explained[]>([])
@@ -63,9 +63,9 @@ export function Rides({ profile, onOpenProfile }: { profile: Profile; onOpenProf
             </select>
           </label>
           <div className="two">
-            <label className="f">Dan
-              <select className="in" value={q.day} onChange={(e) => edit({ day: Number(e.target.value) })}>
-                {DAYS_FULL.map((d, i) => <option key={d} value={i}>{d}</option>)}
+            <label className="f">Datum
+              <select className="in" value={q.date} onChange={(e) => edit({ date: e.target.value })}>
+                {dateOptions().map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
               </select>
             </label>
             <label className="f">Vrijeme polaska
@@ -96,8 +96,8 @@ export function Rides({ profile, onOpenProfile }: { profile: Profile; onOpenProf
           <h2>Nema poklapanja</h2>
           <p>
             {q.relaxed
-              ? `Ni uz širu pretragu nema vožnje za ${DAYS[q.day]} u ${q.time}.`
-              : `Za ${DAYS[q.day]} u ${q.time} nema vožnje na tvojoj relaciji.`}
+              ? `Ni uz širu pretragu nema vožnje za ${dateText(q.date)} u ${q.time}.`
+              : `Za ${dateText(q.date)} u ${q.time} nema vožnje na tvojoj relaciji.`}
           </p>
           {!q.relaxed && (
             <button className="btn sec" disabled={busy} onClick={() => search({ ...q, relaxed: true })}>
@@ -115,7 +115,7 @@ export function Rides({ profile, onOpenProfile }: { profile: Profile; onOpenProf
     <main className="screen">
       <div className="appbar">
         {back}
-        <h1>Vožnje za {DAYS[q.day]}, {q.time}<span className="sub">{name(q.from)} → {name(q.to)}</span></h1>
+        <h1>Vožnje za {dateText(q.date)} · {q.time}<span className="sub">{name(q.from)} → {name(q.to)}</span></h1>
       </div>
       <div className="body">
         {q.relaxed && <div className="muted">Proširena pretraga: do 1 km hoda i ±30 min.</div>}

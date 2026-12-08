@@ -24,8 +24,8 @@ try {
   if (process.argv.includes('--reset')) {
     await client.query(`
       drop function if exists public.match_routes, public.explain_routes, public.ride_map, public.fmt_hm,
-        public.fmt_dist, public.walk_m, public.match_settings, public.profiles_normalize cascade;
-      drop table if exists public.route_stops, public.routes, public.profiles, public.addresses cascade;`)
+        public.fmt_dist, public.walk_m, public.match_settings, public.profiles_normalize, public.free_seats cascade;
+      drop table if exists public.route_cancellations, public.route_stops, public.routes, public.profiles, public.addresses cascade;`)
   }
   const dir = join(root, 'supabase', 'migrations')
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.sql') && (!from || f >= from)).sort()) {

@@ -27,6 +27,8 @@ type Expected = {
 const searches: Expected[] = JSON.parse(
   readFileSync(join(import.meta.dirname, '..', 'expected.json'), 'utf8'),
 )
+// expected.json gives a weekday (0 = Monday); searches run in the week of Monday 4 January 2027.
+const dateOf = (day: number) => `2027-01-${String(4 + day).padStart(2, '0')}`
 const toMin = (t: string) => {
   const [h, m] = t.split(':').map(Number)
   return h * 60 + m
@@ -43,7 +45,7 @@ afterAll(async () => {
 async function match(q: { from: string; to: string; day: number; time: string; relaxed: boolean }) {
   const { rows } = await db.query<any>(
     `select * from match_routes($1, $2, $3, $4, $5)`,
-    [q.from, q.to, q.day, toMin(q.time), q.relaxed],
+    [q.from, q.to, dateOf(q.day), toMin(q.time), q.relaxed],
   )
   return rows
 }
@@ -51,7 +53,7 @@ async function match(q: { from: string; to: string; day: number; time: string; r
 async function explain(q: { from: string; to: string; day: number; time: string; relaxed?: boolean }) {
   const { rows } = await db.query<any>(
     `select route_id, owner_name, shown, reasons from explain_routes($1, $2, $3, $4, $5)`,
-    [q.from, q.to, q.day, toMin(q.time), q.relaxed ?? false],
+    [q.from, q.to, dateOf(q.day), toMin(q.time), q.relaxed ?? false],
   )
   return Object.fromEntries(rows.map((r) => [r.route_id, r]))
 }
@@ -140,7 +142,7 @@ describe('explain_routes says why a ride is or is not shown', () => {
 
   it('declined ride is not shown for that passenger', async () => {
     const { rows } = await db.query<any>(
-      `select reasons from explain_routes('o1', 'd1', 0, 450, false, array['r13'])`,
+      `select reasons from explain_routes('o1', 'd1', '2027-01-04', 450, false, array['r13'])`,
     )
     expect(rows.flatMap((r) => r.reasons)).toContain('Vozač je odbio tvoj zahtjev')
   })
@@ -152,5 +154,44 @@ describe('match_settings keeps the limits in one place', () => {
       `select (match_settings(false)).*, (match_settings(true)).max_walk_m as rw, (match_settings(true)).max_diff_min as rt`,
     )
     expect(rows[0]).toMatchObject({ max_walk_m: 500, max_diff_min: 15, rw: 1000, rt: 30 })
+  })
+})
+
+describe('ride on a date', () => {
+  const A = { from: 'o1', to: 'd1', day: 0, time: '07:30' }
+
+  it('the weekday comes from the date (Saturday 9 January 2027 has no rides)', async () => {
+    const { rows } = await db.query<any>(`select * from match_routes('o1', 'd1', '2027-01-09', 450)`)
+    expect(rows).toEqual([])
+  })
+
+  it('a cancelled date hides the ride with a reason, other dates are not affected', async () => {
+    await db.query(`insert into route_cancellations (route_id, ride_date) values ('r1', '2027-01-04')`)
+    try {
+      const r1 = (await explain(A)).r1
+      expect(r1.shown).toBe(false)
+      expect(r1.reasons).toEqual(['Vozač je otkazao taj dan'])
+      expect((await match({ ...A, relaxed: false })).map((r) => r.route_id)).toEqual(['r13', 'r2'])
+      expect((await explain({ ...A, day: 1 })).r1.shown).toBe(true)
+    } finally {
+      await db.query(`delete from route_cancellations where route_id = 'r1'`)
+    }
+    // Restored: shown again.
+    expect((await explain(A)).r1.shown).toBe(true)
+  })
+
+  it('a cancelled date of the same route a week later does not count', async () => {
+    await db.query(`insert into route_cancellations (route_id, ride_date) values ('r1', '2027-01-11')`)
+    try {
+      expect((await explain(A)).r1.shown).toBe(true)
+    } finally {
+      await db.query(`delete from route_cancellations where route_id = 'r1'`)
+    }
+  })
+
+  it('seats are the free seats for that date', async () => {
+    const { rows } = await db.query<any>(`select route_id, seats from match_routes('o1', 'd1', '2027-01-04', 450) where route_id = 'r1'`)
+    const { rows: car } = await db.query<any>(`select seats from routes where id = 'r1'`)
+    expect(rows[0].seats).toBe(car[0].seats)
   })
 })

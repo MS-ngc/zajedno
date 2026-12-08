@@ -16,17 +16,17 @@ afterAll(async () => {
 
 describe('search results carry the boarding and alighting stop numbers', () => {
   it('search A: Marija K. boards at stop 0 and alights at stop 2', async () => {
-    const rows = await as(db, U, `select route_id, board_seq, alight_seq from match_routes('o1', 'd1', 0, 450)`)
+    const rows = await as(db, U, `select route_id, board_seq, alight_seq from match_routes('o1', 'd1', '2027-01-04', 450)`)
     expect(rows.find((r) => r.route_id === 'r1')).toEqual({ route_id: 'r1', board_seq: 0, alight_seq: 2 })
   })
 
   it('search D: Josip R. boards at the middle stop', async () => {
-    const rows = await as(db, U, `select route_id, board_seq, alight_seq from match_routes('o4', 'd1', 0, 420)`)
+    const rows = await as(db, U, `select route_id, board_seq, alight_seq from match_routes('o4', 'd1', '2027-01-04', 420)`)
     expect(rows).toEqual([{ route_id: 'r7', board_seq: 1, alight_seq: 2 }])
   })
 
   it('explain_routes has the same columns', async () => {
-    const rows = await as(db, U, `select board_seq, alight_seq from explain_routes('o1', 'd1', 0, 450) where route_id = 'r1'`)
+    const rows = await as(db, U, `select board_seq, alight_seq from explain_routes('o1', 'd1', '2027-01-04', 450) where route_id = 'r1'`)
     expect(rows).toEqual([{ board_seq: 0, alight_seq: 2 }])
   })
 })

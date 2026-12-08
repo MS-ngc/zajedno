@@ -8,7 +8,8 @@ export const supabase = createClient(url, key, { auth: { persistSession: true, a
 
 export type Address = { key: string; name: string }
 
-export type Query = { from: string; to: string; day: number; time: string; relaxed: boolean }
+/** date is a local calendar date, 'YYYY-MM-DD'. */
+export type Query = { from: string; to: string; date: string; time: string; relaxed: boolean }
 
 export type Ride = {
   route_id: string
@@ -38,7 +39,7 @@ const toMin = (t: string) => {
 const args = (q: Query) => ({
   from_key: q.from,
   to_key: q.to,
-  day: q.day,
+  ride_date: q.date,
   time_min: toMin(q.time),
   relaxed: q.relaxed,
 })

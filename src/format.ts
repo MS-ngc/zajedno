@@ -8,3 +8,27 @@ export const seatsText = (n: number) =>
   n === 1 ? '1 slobodno mjesto' : n >= 2 && n <= 4 ? `${n} slobodna mjesta` : `${n} slobodnih mjesta`
 export const diffText = (d: number) =>
   d === 0 ? 'točno u tvoje vrijeme' : `${Math.abs(d)} min ${d < 0 ? 'prije' : 'poslije'} tvog vremena`
+
+// Dates are local calendar dates as 'YYYY-MM-DD' (the device's time zone, Zagreb).
+export const isoDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+const parse = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
+/** "Pon 4. 1." */
+export const dateText = (iso: string) => {
+  const d = parse(iso)
+  return `${DAYS[(d.getDay() + 6) % 7]} ${d.getDate()}. ${d.getMonth() + 1}.`
+}
+
+/** Today and the next 13 days: "Danas", "Sutra", then "Sri 10. 12.". */
+export function dateOptions(today = new Date()): { value: string; label: string }[] {
+  return Array.from({ length: 14 }, (_, i) => {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i)
+    const value = isoDate(d)
+    return { value, label: i === 0 ? `Danas, ${dateText(value)}` : i === 1 ? `Sutra, ${dateText(value)}` : dateText(value) }
+  })
+}
