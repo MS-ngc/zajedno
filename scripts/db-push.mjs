@@ -26,8 +26,10 @@ try {
       drop function if exists public.match_routes, public.explain_routes, public.ride_map, public.fmt_hm,
         public.fmt_dist, public.walk_m, public.match_settings, public.profiles_normalize, public.free_seats, public.test_addresses, public.publish_route, public.my_routes,
         public.set_route_active, public.cancel_ride_day, public.restore_ride_day, public.stop_candidates, public.stops_along,
-        public.along, public.dist_m, public.my_profile_id cascade;
-      drop table if exists public.route_cancellations, public.route_stops, public.routes, public.profiles, public.addresses cascade;`)
+        public.along, public.dist_m, public.my_profile_id, public.request_settings, public.ride_start, public.today_zg,
+        public.request_deadline, public.live_status, public.expire_requests, public.settle_request, public.request_ride,
+        public.my_requests, public.cancel_request, public.mark_seen, public.sim_driver_decide cascade;
+      drop table if exists public.ride_requests, public.route_cancellations, public.route_stops, public.routes, public.profiles, public.addresses cascade;`)
   }
   const dir = join(root, 'supabase', 'migrations')
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.sql') && (!from || f >= from)).sort()) {

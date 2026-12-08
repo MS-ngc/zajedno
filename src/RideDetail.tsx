@@ -3,9 +3,17 @@ import { routeStops, type Query, type Ride, type Stop } from './api'
 import { eur, hm, rating, seatsText } from './format'
 import { Icon } from './icons'
 
-type Props = { ride: Ride; query: Query; onBack: () => void }
+type Props = {
+  ride: Ride
+  query: Query
+  onBack: () => void
+  /** Send a request, or open the one already sent for this ride. */
+  onRequest: () => void
+  busy: boolean
+  error: string
+}
 
-export function RideDetail({ ride: r, query, onBack }: Props) {
+export function RideDetail({ ride: r, query, onBack, onRequest, busy, error }: Props) {
   const [stops, setStops] = useState<Stop[] | null>(null)
   const [mapError, setMapError] = useState(false)
 
@@ -57,6 +65,14 @@ export function RideDetail({ ride: r, query, onBack }: Props) {
             <span>{eur(r.price_cents)}<br /><span className="muted light">gotovinom vozaču</span></span>
           </div>
         </div>
+      </div>
+      <div className="foot">
+        {error && <p className="err" role="alert">{error}</p>}
+        <button className="btn" disabled={busy} onClick={onRequest}>
+          {r.request_status === 'accepted' ? 'Otvori potvrđenu vožnju'
+            : r.request_status === 'pending' ? 'Otvori zahtjev'
+              : busy ? 'Šaljem…' : 'Pošalji zahtjev'}
+        </button>
       </div>
     </main>
   )

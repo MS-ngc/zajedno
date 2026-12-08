@@ -1,15 +1,16 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { AddressField } from './AddressField'
 import {
-  explainRoutes, matchRoutes, testAddresses,
+  explainRoutes, markSeen, matchRoutes, myRequests, requestRide, testAddresses, UserError,
   type Explained, type Query, type Ride,
 } from './api'
 import { dateOptions, dateText, diffText, eur, hm, rating, seatsText } from './format'
 import { Icon } from './icons'
 import type { Place } from './places'
+import { RequestScreen, MyRides, useMyRequests } from './Request'
 import { RideDetail } from './RideDetail'
 
-type Screen = 'search' | 'results' | 'none' | 'detail'
+type Screen = 'search' | 'results' | 'none' | 'detail' | 'request'
 
 export function Rides({ top }: { top: ReactNode }) {
   const [tests, setTests] = useState<Place[]>([])
@@ -23,6 +24,10 @@ export function Rides({ top }: { top: ReactNode }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState<Ride | null>(null)
+  const [requestId, setRequestId] = useState<string | null>(null)
+  const [cameFrom, setCameFrom] = useState<Screen>('search')
+  const [sendError, setSendError] = useState('')
+  const mine = useMyRequests(screen === 'search')
 
   useEffect(() => {
     testAddresses().then(
@@ -54,8 +59,39 @@ export function Rides({ top }: { top: ReactNode }) {
     }
   }
 
+  function openRequest(id: string, from: Screen) {
+    setRequestId(id)
+    setCameFrom(from)
+    setScreen('request')
+  }
+
+  // Send a request for the selected ride, or open the one already sent.
+  async function onRequest(r: Ride, date: string) {
+    setBusy(true)
+    setSendError('')
+    try {
+      const id = r.request_status
+        ? (await myRequests()).find((x) => x.route_id === r.route_id && x.ride_date === date)?.id
+        : await requestRide(r, date)
+      if (id) openRequest(id, 'detail')
+    } catch (e) {
+      setSendError(e instanceof UserError ? e.message : 'Zahtjev nije poslan. Pokušaj ponovno.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (screen === 'request' && requestId) {
+    // Back to the results means a new search: the request changed what is shown.
+    const back = () => (cameFrom !== 'search' && done ? search(done) : setScreen('search'))
+    return <RequestScreen requestId={requestId} onBack={back} onSimilar={() => (done ? search(done) : setScreen('search'))} />
+  }
+
   if (screen === 'detail' && selected && done) {
-    return <RideDetail ride={selected} query={done} onBack={() => setScreen('results')} />
+    return (
+      <RideDetail ride={selected} query={done} onBack={() => setScreen('results')}
+        onRequest={() => onRequest(selected, done.date)} busy={busy} error={sendError} />
+    )
   }
 
   if (screen === 'search') {
@@ -64,6 +100,10 @@ export function Rides({ top }: { top: ReactNode }) {
         {top}
         <div className="appbar"><h1>Kamo i kada?</h1></div>
         <div className="body">
+          {mine.list && (
+            <MyRides list={mine.list} onOpen={(r) => openRequest(r.id, 'search')}
+              onSeen={(r) => markSeen(r.id).then(mine.reload, () => {})} />
+          )}
           <AddressField label="Odakle" value={from} onChange={setFrom} testPlaces={tests.filter((t) => t !== to)} />
           <AddressField label="Kamo" value={to} onChange={setTo} testPlaces={tests.filter((t) => t !== from)} />
           <p className="attr">Adrese: © OpenStreetMap</p>
@@ -125,7 +165,7 @@ export function Rides({ top }: { top: ReactNode }) {
       </div>
       <div className="body">
         {q.relaxed && <div className="muted">Proširena pretraga: do 1 km hoda i ±30 min.</div>}
-        {rides.map((r, i) => <RideCard key={r.route_id} ride={r} best={i === 0} onOpen={() => { setSelected(r); setScreen('detail') }} />)}
+        {rides.map((r, i) => <RideCard key={r.route_id} ride={r} best={i === 0} onOpen={() => { setSelected(r); setSendError(''); setScreen('detail') }} />)}
         <Why log={log} relaxed={q.relaxed} />
       </div>
     </main>
@@ -135,7 +175,16 @@ export function Rides({ top }: { top: ReactNode }) {
 function RideCard({ ride: r, best, onOpen }: { ride: Ride; best: boolean; onOpen: () => void }) {
   return (
     <button type="button" className="card" onClick={onOpen}>
-      {best && <span className="pill">Najbolje poklapanje</span>}
+      {(best || r.request_status) && (
+        <div className="row">
+          {best && <span className="pill">Najbolje poklapanje</span>}
+          {r.request_status && (
+            <span className={r.request_status === 'accepted' ? 'reqtag ok' : 'reqtag'}>
+              {r.request_status === 'accepted' ? 'Potvrđeno' : 'Zahtjev poslan'}
+            </span>
+          )}
+        </div>
+      )}
       <div className="row">
         <div className="av" aria-hidden="true">{r.owner_name[0]}</div>
         <div className="grow">

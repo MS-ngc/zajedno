@@ -100,3 +100,13 @@ button.card:focus-visible{outline:2px solid var(--btn);outline-offset:2px}
 .linkbtn{border:0;background:none;color:var(--btn);font-weight:700;font-size:14px;padding:4px 0}
 .cancelled{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
 .ok{color:var(--ok)}
+/* Slice 4a: requests */
+.testpanel{border:1.5px dashed var(--ink2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.testpanel h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:0;font-weight:700}
+.testpanel p{margin:0;font-size:13px;color:var(--ink2)}
+.reqtag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:4px 11px;align-self:flex-start;background:var(--soft);color:var(--btn)}
+.reqtag.ok{color:var(--ok)}
+.notice{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.notice button{flex:none}
+.sect{font-size:13px;font-weight:700;color:var(--ink2);margin:4px 0 -4px}
+.big{font-family:var(--disp);font-size:22px;font-weight:700;line-height:1.2}

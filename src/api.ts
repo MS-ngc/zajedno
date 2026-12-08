@@ -26,6 +26,8 @@ export type Ride = {
   diff_min: number
   board_seq: number
   alight_seq: number
+  /** My pending or accepted request for this ride, if any. */
+  request_status: 'pending' | 'accepted' | null
 }
 
 export type Explained = Ride & { shown: boolean; reasons: string[] }
@@ -187,4 +189,58 @@ export async function stopsAlong(b: Place, a: Place): Promise<Place[]> {
   const { data, error } = await supabase.rpc('stops_along', { b_lat: b.lat, b_lng: b.lng, a_lat: a.lat, a_lng: a.lng })
   if (error) fail(error)
   return data as Place[]
+}
+
+// Requests, passenger side (slice 4a).
+
+export type RequestStatus = 'pending' | 'accepted' | 'declined' | 'expired' | 'cancelled' | 'driver_cancelled'
+export type MyRequest = {
+  id: string
+  route_id: string
+  ride_date: string
+  status: RequestStatus
+  seen: boolean
+  expires_at: string
+  board_stop: string
+  alight_stop: string
+  board_min: number
+  owner_name: string
+  rating: number | null
+  rides: number
+  car: string
+  /** Only once the request is accepted. */
+  plate: string | null
+  price_cents: number
+  /** The driver is made up, so the test panel may answer. */
+  simulated: boolean
+}
+
+export async function requestRide(r: Ride, date: string): Promise<string> {
+  const { data, error } = await supabase.rpc('request_ride', {
+    route_id: r.route_id, ride_date: date, board_seq: r.board_seq, alight_seq: r.alight_seq,
+  })
+  if (error) fail(error)
+  return data as string
+}
+
+export async function myRequests(): Promise<MyRequest[]> {
+  const { data, error } = await supabase.rpc('my_requests')
+  if (error) fail(error)
+  return data as MyRequest[]
+}
+
+export async function cancelRequest(id: string) {
+  const { error } = await supabase.rpc('cancel_request', { request_id: id })
+  if (error) fail(error)
+}
+
+export async function markSeen(id: string) {
+  const { error } = await supabase.rpc('mark_seen', { request_id: id })
+  if (error) fail(error)
+}
+
+/** Test panel "Simuliraj vozača": the made-up driver answers. Changes real data. */
+export async function simDriverDecide(id: string, outcome: 'accept' | 'decline' | 'expire') {
+  const { error } = await supabase.rpc('sim_driver_decide', { request_id: id, outcome })
+  if (error) fail(error)
 }

@@ -141,12 +141,7 @@ describe('explain_routes says why a ride is or is not shown', () => {
     }
   })
 
-  it('declined ride is not shown for that passenger', async () => {
-    const { rows } = await db.query<any>(
-      `select reasons from explain_routes(${P.o1}, ${P.d1}, '2027-01-04', 450, false, array['r13'])`,
-    )
-    expect(rows.flatMap((r) => r.reasons)).toContain('Vozač je odbio tvoj zahtjev')
-  })
+  // A declined ride is hidden for that passenger: tests/requests.test.ts (slice 4a).
 })
 
 describe('match_settings keeps the limits in one place', () => {
