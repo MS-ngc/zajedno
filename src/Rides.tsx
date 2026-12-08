@@ -5,8 +5,9 @@ import {
 } from './api'
 import { DAYS, DAYS_FULL, diffText, eur, hm, rating, seatsText } from './format'
 import { Icon, Logo } from './icons'
+import { RideDetail } from './RideDetail'
 
-type Screen = 'search' | 'results' | 'none'
+type Screen = 'search' | 'results' | 'none' | 'detail'
 
 export function Rides({ profile, onOpenProfile }: { profile: Profile; onOpenProfile: () => void }) {
   const [addresses, setAddresses] = useState<Address[]>([])
@@ -16,6 +17,7 @@ export function Rides({ profile, onOpenProfile }: { profile: Profile; onOpenProf
   const [log, setLog] = useState<Explained[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [selected, setSelected] = useState<Ride | null>(null)
 
   useEffect(() => {
     listAddresses().then(setAddresses, () => setError('Adrese se ne mogu učitati. Provjeri vezu.'))
@@ -38,6 +40,10 @@ export function Rides({ profile, onOpenProfile }: { profile: Profile; onOpenProf
     } finally {
       setBusy(false)
     }
+  }
+
+  if (screen === 'detail' && selected) {
+    return <RideDetail ride={selected} query={q} onBack={() => setScreen('results')} />
   }
 
   if (screen === 'search') {
@@ -113,16 +119,16 @@ export function Rides({ profile, onOpenProfile }: { profile: Profile; onOpenProf
       </div>
       <div className="body">
         {q.relaxed && <div className="muted">Proširena pretraga: do 1 km hoda i ±30 min.</div>}
-        {rides.map((r, i) => <RideCard key={r.route_id} ride={r} best={i === 0} />)}
+        {rides.map((r, i) => <RideCard key={r.route_id} ride={r} best={i === 0} onOpen={() => { setSelected(r); setScreen('detail') }} />)}
         <Why log={log} relaxed={q.relaxed} />
       </div>
     </main>
   )
 }
 
-function RideCard({ ride: r, best }: { ride: Ride; best: boolean }) {
+function RideCard({ ride: r, best, onOpen }: { ride: Ride; best: boolean; onOpen: () => void }) {
   return (
-    <article className="card">
+    <button type="button" className="card" onClick={onOpen}>
       {best && <span className="pill">Najbolje poklapanje</span>}
       <div className="row">
         <div className="av" aria-hidden="true">{r.owner_name[0]}</div>
@@ -137,7 +143,7 @@ function RideCard({ ride: r, best }: { ride: Ride; best: boolean }) {
         <div><Icon.clock /><span>Planirani polazak {hm(r.board_min)} · {diffText(r.diff_min)}</span></div>
         <div><Icon.seat /><span>{seatsText(r.seats)}</span></div>
       </div>
-    </article>
+    </button>
   )
 }
 

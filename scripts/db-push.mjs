@@ -1,6 +1,7 @@
 // Applies supabase/migrations/*.sql and seed.sql to the database in DATABASE_URL (.env).
 // Usage: npm run db:push            first time, on an empty Supabase project
-//        npm run db:push -- --reset drops the app tables and functions first (auth users stay)
+//        npm run db:push -- --reset      drops the app tables and functions first (auth users stay)
+//        npm run db:push -- --from=0005  applies only migrations 0005 and later, keeps data, no seed
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import pg from 'pg'
@@ -11,24 +12,31 @@ if (!url) {
   process.exit(1)
 }
 const root = join(import.meta.dirname, '..')
+const from = process.argv.find((a) => a.startsWith('--from='))?.slice(7)
+if (from && process.argv.includes('--reset')) {
+  console.error('Use either --reset or --from, not both.')
+  process.exit(1)
+}
 const client = new pg.Client({ connectionString: url, ssl: { rejectUnauthorized: false } })
 await client.connect()
 try {
   await client.query('begin')
   if (process.argv.includes('--reset')) {
     await client.query(`
-      drop function if exists public.match_routes, public.explain_routes, public.fmt_hm,
+      drop function if exists public.match_routes, public.explain_routes, public.ride_map, public.fmt_hm,
         public.fmt_dist, public.walk_m, public.match_settings, public.profiles_normalize cascade;
       drop table if exists public.route_stops, public.routes, public.profiles, public.addresses cascade;`)
   }
   const dir = join(root, 'supabase', 'migrations')
-  for (const f of readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()) {
+  for (const f of readdirSync(dir).filter((f) => f.endsWith('.sql') && (!from || f >= from)).sort()) {
     console.log('migration', f)
     await client.query(readFileSync(join(dir, f), 'utf8'))
   }
-  await client.query('set local search_path = public, extensions')
-  console.log('seed.sql')
-  await client.query(readFileSync(join(root, 'seed.sql'), 'utf8'))
+  if (!from) {
+    await client.query('set local search_path = public, extensions')
+    console.log('seed.sql')
+    await client.query(readFileSync(join(root, 'seed.sql'), 'utf8'))
+  }
   await client.query('commit')
   console.log('Done.')
 } catch (e) {

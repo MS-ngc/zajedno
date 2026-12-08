@@ -21,6 +21,8 @@ with a small test-only stand-in for Supabase's `auth` schema (`tests/db.ts`).
    - `DATABASE_URL`: Connect > Session pooler URI, with your database password.
 3. `npm run db:push` loads the migrations and the seed (`-- --reset` rebuilds the app tables;
    accounts in Authentication stay, profiles have to be filled in again in the app).
+   After a new migration, `npm run db:push -- --from=0005` applies only migrations 0005
+   and later and keeps all data, without the seed.
 4. Account: Authentication > Users > Add user > Create new user, with "Auto Confirm User".
    Then turn off "Allow new users to sign up" (Authentication > Sign In / Providers).
 5. `npm run check:remote` asks for that e-mail and password (not saved) and checks access

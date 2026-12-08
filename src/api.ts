@@ -24,6 +24,8 @@ export type Ride = {
   walk_alight_m: number
   board_min: number
   diff_min: number
+  board_seq: number
+  alight_seq: number
 }
 
 export type Explained = Ride & { shown: boolean; reasons: string[] }
@@ -94,4 +96,12 @@ export async function saveProfile(userId: string, p: { display_name: string; car
     : await supabase.from('profiles').insert({ ...p, auth_user_id: userId }).select('id, display_name, car, plate').single()
   if (error) throw error
   return data as Profile
+}
+
+export type MapPoint = { kind: 'from' | 'to' | 'stop'; seq: number | null; name: string; lat: number; lng: number }
+
+export async function rideMap(routeId: string, from: string, to: string): Promise<MapPoint[]> {
+  const { data, error } = await supabase.rpc('ride_map', { route_id: routeId, from_key: from, to_key: to })
+  if (error) throw error
+  return data as MapPoint[]
 }

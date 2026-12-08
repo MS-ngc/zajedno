@@ -8,13 +8,14 @@ Redoslijed je prijedlog; Marko odlučuje. Svaki komad dobiva svoj `SPEC-slice-N.
 |---|---|---|
 | 1 | Poklapanje u bazi, ekran pretrage i rezultata | Gotovo (7. 12. 2026.) |
 | 2 | Prijava e-mailom i lozinkom, profil (ime; za vozača auto i registracija), pravila pristupa po korisniku | Gotovo (7. 12. 2026.) |
+| 2b | Detalji vožnje (klik na karticu): shematska karta, ukrcaj, iskrcaj s hodom do cilja, mjesta, cijena | Gotovo (8. 12. 2026.) |
 | 3 | Vožnja na datum (slobodna mjesta po danu, vozač može otkazati jedan dan), objava rute (Nova ruta) s pravom pretragom adresa i kartom, prave adrese i u pretrazi | Čeka specifikaciju |
-| 4 | Detalji vožnje (klik na karticu, odlučeno 7. 12. 2026.), zahtjevi i odobravanje u oba smjera (15 min, odbijanje, istek), testna ploča "Simuliraj vozača" | Čeka specifikaciju |
+| 4 | Gumb "Pošalji zahtjev" na detaljima vožnje, zahtjevi i odobravanje u oba smjera (15 min, odbijanje, istek), testna ploča "Simuliraj vozača" | Čeka specifikaciju |
 | 5 | Današnja vožnja: statusi (krenuo, blizu, na točki), kraj vožnje, putnici koji nisu došli, testna ploča "Simuliraj vožnju" | Čeka specifikaciju |
 
 ## Otvorena pitanja za Marka
 
-- **Hod od iskrcaja** na kartici rezultata: poredak koristi ukupni hod, a kartica pokazuje samo hod do ukrcaja.
+- **Hod od iskrcaja** na kartici rezultata: poredak koristi ukupni hod, a kartica pokazuje samo hod do ukrcaja. Detalji vožnje sada pokazuju oba hoda; treba li i kartica?
 - **Vožnja na datum prije zahtjeva:** model sada ima jedan broj slobodnih mjesta za sve dane. Zahtjevi (komad 4) trebaju mjesta po datumu, zato je komad 3 prije njih.
 
 ## Kasnije, izvan opsega dok Marko ne kaže drugačije

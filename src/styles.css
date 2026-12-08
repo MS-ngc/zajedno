@@ -59,3 +59,14 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--in
 .in[aria-invalid="true"]{border-color:var(--err)}
 form.screen{margin:0}
 @media (prefers-reduced-motion:reduce){.sw::after{transition:none}}
+button.card{cursor:pointer;font:inherit;color:inherit;text-align:left;width:100%}
+button.card:focus-visible{outline:2px solid var(--btn);outline-offset:2px}
+.map{width:100%;height:auto;border:1px solid var(--line);border-radius:18px;background:var(--soft);display:block}
+.mapwait{aspect-ratio:2/1;display:grid;place-items:center}
+.maplegend{margin-top:6px}
+.sumcard{gap:0}
+.sum{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.sum:last-child{border:0}
+.sum > span:first-child{color:var(--ink2)}
+.sum > span:last-child{text-align:right;font-weight:700}
+.muted.light{font-weight:400}
