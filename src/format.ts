@@ -32,3 +32,17 @@ export function dateOptions(today = new Date()): { value: string; label: string 
     return { value, label: i === 0 ? `Danas, ${dateText(value)}` : i === 1 ? `Sutra, ${dateText(value)}` : dateText(value) }
   })
 }
+
+/** "Pon–Pet", "Svaki dan" or "Pon, Sri". 0 = Monday. */
+export const daysText = (days: number[]) => {
+  const d = [...days].sort((a, b) => a - b).join()
+  if (d === '0,1,2,3,4') return 'Pon–Pet'
+  if (d === '0,1,2,3,4,5,6') return 'Svaki dan'
+  return [...days].sort((a, b) => a - b).map((i) => DAYS[i]).join(', ')
+}
+
+/** Weekday of a 'YYYY-MM-DD' date, 0 = Monday. */
+export const weekday = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number)
+  return (new Date(y, m - 1, d).getDay() + 6) % 7
+}

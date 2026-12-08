@@ -106,3 +106,85 @@ export async function routeStops(routeId: string): Promise<Stop[]> {
   if (error) throw error
   return data as Stop[]
 }
+
+// Driver side (slice 3c). Messages from the database are written for the user.
+
+export type MyStop = { seq: number; name: string; offset_min: number; lat: number; lng: number }
+export type MyRoute = {
+  id: string
+  car: string
+  plate: string
+  days: number[]
+  dep_min: number
+  seats: number
+  price_cents: number
+  active: boolean
+  stops: MyStop[]
+  cancelled: string[]
+}
+
+/** A refusal written for the user, or a generic message when the connection failed. */
+export class UserError extends Error {}
+
+function fail(error: { message: string; code?: string } | null): never {
+  // P0001 = raise exception in our functions: the text is meant for the user.
+  if (error?.code === 'P0001') throw new UserError(error.message)
+  throw new UserError('Nema veze s poslužiteljem. Pokušaj ponovno.')
+}
+
+export async function myRoutes(): Promise<MyRoute[]> {
+  const { data, error } = await supabase.rpc('my_routes')
+  if (error) fail(error)
+  return data as MyRoute[]
+}
+
+export type NewRoute = {
+  points: Place[]
+  days: number[]
+  dep_min: number
+  return_dep_min: number | null
+  seats: number
+  price_cents: number
+}
+
+export async function publishRoute(r: NewRoute): Promise<string[]> {
+  const { data, error } = await supabase.rpc('publish_route', {
+    points: r.points.map(({ name, lat, lng }) => ({ name, lat, lng })),
+    days: r.days,
+    dep_min: r.dep_min,
+    return_dep_min: r.return_dep_min,
+    seats: r.seats,
+    price_cents: r.price_cents,
+  })
+  if (error) fail(error)
+  return data as string[]
+}
+
+export async function setRouteActive(routeId: string, active: boolean) {
+  const { error } = await supabase.rpc('set_route_active', { route_id: routeId, active })
+  if (error) fail(error)
+}
+
+export async function cancelRideDay(routeId: string, date: string) {
+  const { error } = await supabase.rpc('cancel_ride_day', { route_id: routeId, ride_date: date })
+  if (error) fail(error)
+}
+
+export async function restoreRideDay(routeId: string, date: string) {
+  const { error } = await supabase.rpc('restore_ride_day', { route_id: routeId, ride_date: date })
+  if (error) fail(error)
+}
+
+export type Candidate = Place & { walk_m: number }
+
+export async function stopCandidates(p: Place): Promise<Candidate[]> {
+  const { data, error } = await supabase.rpc('stop_candidates', { lat: p.lat, lng: p.lng, max_m: 1000 })
+  if (error) fail(error)
+  return data as Candidate[]
+}
+
+export async function stopsAlong(b: Place, a: Place): Promise<Place[]> {
+  const { data, error } = await supabase.rpc('stops_along', { b_lat: b.lat, b_lng: b.lng, a_lat: a.lat, a_lng: a.lng })
+  if (error) fail(error)
+  return data as Place[]
+}

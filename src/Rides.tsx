@@ -1,17 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { AddressField } from './AddressField'
 import {
   explainRoutes, matchRoutes, testAddresses,
-  type Explained, type Profile, type Query, type Ride,
+  type Explained, type Query, type Ride,
 } from './api'
 import { dateOptions, dateText, diffText, eur, hm, rating, seatsText } from './format'
-import { Icon, Logo } from './icons'
+import { Icon } from './icons'
 import type { Place } from './places'
 import { RideDetail } from './RideDetail'
 
 type Screen = 'search' | 'results' | 'none' | 'detail'
 
-export function Rides({ profile, onOpenProfile }: { profile: Profile; onOpenProfile: () => void }) {
+export function Rides({ top }: { top: ReactNode }) {
   const [tests, setTests] = useState<Place[]>([])
   // From and to stay empty until an address is chosen; the first visit starts with two test addresses.
   const [from, setFrom] = useState<Place | null>(null)
@@ -61,7 +61,7 @@ export function Rides({ profile, onOpenProfile }: { profile: Profile; onOpenProf
   if (screen === 'search') {
     return (
       <main className="screen">
-        <div className="brandbar"><Logo />Zajedno<button className="avbtn" aria-label="Tvoj profil" onClick={onOpenProfile}>{profile.display_name[0]}</button></div>
+        {top}
         <div className="appbar"><h1>Kamo i kada?</h1></div>
         <div className="body">
           <AddressField label="Odakle" value={from} onChange={setFrom} testPlaces={tests.filter((t) => t !== to)} />
