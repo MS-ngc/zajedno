@@ -25,7 +25,7 @@ Komad se gradi u dva dijela. Svaki dio ima svoje testove i svoj commit, a aplika
 - `created_at`, `decided_at`
 
 **Seed i baza**
-- Seed dobiva 3 izmišljena putnika bez auta: Ivana M. (4,8), Petar K. (4,9) i Lana B. (4,7).
+- Baza dobiva 3 izmišljena putnika bez auta: Ivana M. (4,8), Petar K. (4,9) i Lana B. (4,7). Dodaje ih migracija 0010, ne `seed.sql`, da stignu i na Supabase bez ponovnog punjenja.
 - Tablica je zatvorena za API kao i ostale. Sve ide kroz funkcije.
 
 **Slobodna mjesta**
@@ -137,8 +137,8 @@ Komad se gradi u dva dijela. Svaki dio ima svoje testove i svoj commit, a aplika
   - `decide_request(request_id, accept boolean)`
 - Testna ploča:
   - `sim_driver_decide(request_id, outcome)`: samo za Markov zahtjev prema izmišljenom vozaču; outcome je `accept`, `decline` ili `expire`
-  - `sim_passenger_request(route_id)`: samo za Markovu rutu
-  - `sim_expire(request_id)` (4b): istek zahtjeva izmišljenog putnika na Markovoj ruti
+  - `sim_passenger_request()`: izmišljeni putnik traži najbližu vožnju jedne od Markovih aktivnih ruta
+  - `sim_expire()`: istječe najstariji zahtjev izmišljenog putnika na čekanju za Markove rute
 - Mijenjaju se: `free_seats`, `explain_routes` i `match_routes` (razlozi i oznaka zahtjeva, bez `declined`), `cancel_ride_day` i `set_route_active` (otkazuju zahtjeve).
 - Sve funkcije su samo za prijavljene i rade samo nad vlastitim zahtjevima i rutama. Neprijavljeni ne dobiva ništa.
 

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
-  cancelRideDay, myRoutes, publishRoute, restoreRideDay, setRouteActive, stopCandidates, stopsAlong, testAddresses,
-  UserError, type Candidate, type MyRoute, type Profile,
+  cancelRideDay, decideRequest, myRoutes, publishRoute, restoreRideDay, routeRequests, setRouteActive, simExpire,
+  simPassengerRequest, stopCandidates, stopsAlong, testAddresses,
+  UserError, type Candidate, type IncomingRequest, type MyRoute, type Profile,
 } from './api'
 import { AddressField } from './AddressField'
-import { DAYS, dateOptions, dateText, daysText, eur, hm, weekday } from './format'
+import { DAYS, dateOptions, dateText, daysText, eur, hm, rating, weekday } from './format'
 import { Icon } from './icons'
 import type { Place } from './places'
 import { RouteMap } from './RouteMap'
@@ -17,10 +18,41 @@ const message = (e: unknown) => (e instanceof UserError ? e.message : 'Nešto ni
 export function Driver({ top, profile, onOpenProfile }: Props) {
   const [screen, setScreen] = useState<'list' | 'new' | 'done'>('list')
   const [routes, setRoutes] = useState<MyRoute[] | null>(null)
+  const [reqs, setReqs] = useState<IncomingRequest[]>([])
   const [error, setError] = useState('')
+  const [panel, setPanel] = useState({ busy: false, error: '' })
 
-  const load = () => myRoutes().then((r) => { setRoutes(r); setError('') }, (e) => setError(message(e)))
+  const loadReqs = () => routeRequests().then(setReqs, (e) => setError(message(e)))
+  const load = () => {
+    loadReqs()
+    return myRoutes().then((r) => { setRoutes(r); setError('') }, (e) => setError(message(e)))
+  }
   useEffect(() => { load() }, [])
+
+  // New requests arrive while the list is open: check every 10 seconds and on return to the app.
+  useEffect(() => {
+    if (screen !== 'list') return
+    const t = setInterval(loadReqs, 10_000)
+    const onShow = () => document.visibilityState === 'visible' && loadReqs()
+    document.addEventListener('visibilitychange', onShow)
+    return () => {
+      clearInterval(t)
+      document.removeEventListener('visibilitychange', onShow)
+    }
+  }, [screen])
+
+  async function testPanel(f: () => Promise<void>) {
+    setPanel({ busy: true, error: '' })
+    try {
+      await f()
+      await loadReqs()
+      setPanel({ busy: false, error: '' })
+    } catch (e) {
+      setPanel({ busy: false, error: message(e) })
+    }
+  }
+
+  const pending = reqs.filter((q) => q.status === 'pending').length
 
   if (screen === 'new') return <NewRoute onBack={() => setScreen('list')} onDone={() => { setScreen('done'); load() }} />
   if (screen === 'done') {
@@ -44,7 +76,19 @@ export function Driver({ top, profile, onOpenProfile }: Props) {
       <div className="body">
         {error && <p className="err" role="alert">{error}</p>}
         {routes && !routes.length && <p className="muted">Još nemaš objavljenih ruta.</p>}
-        {routes?.map((r) => <RouteCard key={r.id} route={r} onChanged={load} />)}
+        {reqs.length > 0 && <div className="sect">Zahtjevi{pending ? ` (${pending})` : ''}</div>}
+        {reqs.map((q) => <RequestCard key={q.id} req={q} onChanged={load} />)}
+        {routes && routes.length > 0 && reqs.length > 0 && <div className="sect">Rute</div>}
+        {routes?.map((r) => <RouteCard key={r.id} route={r} reqs={reqs.filter((q) => q.route_id === r.id)} onChanged={load} />)}
+        <div className="testpanel">
+          <h2>Testna ploča: Simuliraj putnika</h2>
+          <p>Izmišljeni putnik šalje zahtjev za tvoju najbližu vožnju. Mijenja stvarne podatke u bazi.</p>
+          <div className="pb">
+            <button className="p" disabled={panel.busy} onClick={() => testPanel(simPassengerRequest)}>Novi zahtjev</button>
+            <button disabled={panel.busy || !pending} onClick={() => testPanel(simExpire)}>Istek 15 min</button>
+          </div>
+          {panel.error && <p className="err" role="alert">{panel.error}</p>}
+        </div>
       </div>
       <div className="foot">
         {profile.car ? (
@@ -60,13 +104,80 @@ export function Driver({ top, profile, onOpenProfile }: Props) {
   )
 }
 
-function RouteCard({ route: r, onChanged }: { route: MyRoute; onChanged: () => void }) {
+const DECIDED: Partial<Record<IncomingRequest['status'], [string, string]>> = {
+  accepted: ['Prihvaćeno', 'ok'],
+  declined: ['Odbijeno', 'err'],
+  expired: ['Isteklo bez odgovora', 'err'],
+  cancelled: ['Putnik je otkazao', 'muted'],
+}
+
+/** "Ivana M. traži mjesto" with Odbij and Prihvati, or the decision once made. */
+function RequestCard({ req: q, onChanged }: { req: IncomingRequest; onChanged: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const left = Math.max(1, Math.ceil((Date.parse(q.expires_at) - Date.now()) / 60_000))
+  const done = DECIDED[q.status]
+
+  async function decide(accept: boolean) {
+    setBusy(true)
+    setError('')
+    try {
+      await decideRequest(q.id, accept)
+    } catch (e) {
+      setError(message(e))
+    } finally {
+      setBusy(false)
+      onChanged()
+    }
+  }
+
+  return (
+    <div className="card">
+      <div className="row">
+        <div className="av" aria-hidden="true">{q.passenger_name[0]}</div>
+        <div className="grow">
+          <div className="name">{q.passenger_name} traži mjesto</div>
+          <div className="muted">
+            {q.rating == null ? 'Nova osoba' : `★ ${rating(q.rating)}`} · {dateText(q.ride_date)} u {hm(q.board_min)}
+          </div>
+        </div>
+      </div>
+      <div className="muted">{q.board_stop} → {q.alight_stop}</div>
+      {q.status === 'pending' ? (
+        <>
+          <div className="muted">Odgovori u {left} min</div>
+          <div className="two">
+            <button className="btn sec small" disabled={busy} onClick={() => decide(false)}>Odbij</button>
+            <button className="btn small" disabled={busy} onClick={() => decide(true)}>Prihvati</button>
+          </div>
+        </>
+      ) : (
+        done && <div className={done[1]} style={{ fontWeight: 600 }}>{done[0]}</div>
+      )}
+      {error && <p className="err" role="alert">{error}</p>}
+    </div>
+  )
+}
+
+/** The route's next ride from now: today if it has not left yet, else the next day it drives. */
+function nextRide(r: MyRoute): string | undefined {
+  const now = new Date()
+  const nowMin = now.getHours() * 60 + now.getMinutes()
+  return dateOptions(now)
+    .find((d, i) => r.days.includes(weekday(d.value)) && !r.cancelled.includes(d.value) && (i > 0 || r.dep_min > nowMin))?.value
+}
+
+function RouteCard({ route: r, reqs, onChanged }: { route: MyRoute; reqs: IncomingRequest[]; onChanged: () => void }) {
   const [picking, setPicking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const first = r.stops[0]?.name
   const last = r.stops[r.stops.length - 1]?.name
   const free = dateOptions().filter((d) => r.days.includes(weekday(d.value)) && !r.cancelled.includes(d.value))
+  const booked = (date?: string) => reqs.filter((q) => q.status === 'accepted' && (!date || q.ride_date === date)).length
+  const next = r.active ? nextRide(r) : undefined
+  // Passengers are told when the driver cancels, so ask first.
+  const sure = (n: number) => !n || confirm(`Imaš ${n === 1 ? '1 potvrđenog putnika' : `${n} potvrđenih putnika`}. Otkazati?`)
 
   async function run(f: () => Promise<void>) {
     setBusy(true)
@@ -96,11 +207,12 @@ function RouteCard({ route: r, onChanged }: { route: MyRoute; onChanged: () => v
             aria-checked={r.active}
             aria-label={`Aktivna: ${first} → ${last}, ${hm(r.dep_min)}`}
             disabled={busy}
-            onClick={() => run(() => setRouteActive(r.id, !r.active))}
+            onClick={() => (!r.active || sure(booked())) && run(() => setRouteActive(r.id, !r.active))}
           />
         </div>
       </div>
       <div className="muted">{eur(r.price_cents)} po osobi · {r.seats} mjesta · {r.car}</div>
+      {next && <div className="muted">{dateText(next)}: {booked(next)} od {r.seats} zauzeto</div>}
       {r.cancelled.map((d) => (
         <div key={d} className="cancelled">
           <span>Ne vozi: {dateText(d)}</span>
@@ -114,7 +226,7 @@ function RouteCard({ route: r, onChanged }: { route: MyRoute; onChanged: () => v
             <div className="chips">
               {free.map((d) => (
                 <button key={d.value} className="chip small" disabled={busy}
-                  onClick={() => run(async () => { await cancelRideDay(r.id, d.value); setPicking(false) })}>
+                  onClick={() => sure(booked(d.value)) && run(async () => { await cancelRideDay(r.id, d.value); setPicking(false) })}>
                   {dateText(d.value)}
                 </button>
               ))}

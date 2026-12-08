@@ -244,3 +244,45 @@ export async function simDriverDecide(id: string, outcome: 'accept' | 'decline' 
   const { error } = await supabase.rpc('sim_driver_decide', { request_id: id, outcome })
   if (error) fail(error)
 }
+
+// Requests, driver side (slice 4b).
+
+export type IncomingRequest = {
+  id: string
+  route_id: string
+  ride_date: string
+  status: RequestStatus
+  passenger_name: string
+  rating: number | null
+  rides: number
+  board_stop: string
+  alight_stop: string
+  board_min: number
+  created_at: string
+  expires_at: string
+  /** The passenger is made up (test panel). */
+  simulated: boolean
+}
+
+export async function routeRequests(): Promise<IncomingRequest[]> {
+  const { data, error } = await supabase.rpc('route_requests')
+  if (error) fail(error)
+  return data as IncomingRequest[]
+}
+
+export async function decideRequest(id: string, accept: boolean) {
+  const { error } = await supabase.rpc('decide_request', { request_id: id, accept })
+  if (error) fail(error)
+}
+
+/** Test panel "Simuliraj putnika": a made-up passenger asks for my next ride. Changes real data. */
+export async function simPassengerRequest() {
+  const { error } = await supabase.rpc('sim_passenger_request')
+  if (error) fail(error)
+}
+
+/** Test panel: the oldest waiting request from a made-up passenger expires. */
+export async function simExpire() {
+  const { error } = await supabase.rpc('sim_expire')
+  if (error) fail(error)
+}
