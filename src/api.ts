@@ -193,7 +193,9 @@ export async function stopsAlong(b: Place, a: Place): Promise<Place[]> {
 
 // Requests, passenger side (slice 4a).
 
-export type RequestStatus = 'pending' | 'accepted' | 'declined' | 'expired' | 'cancelled' | 'driver_cancelled'
+export type RequestStatus = 'pending' | 'accepted' | 'declined' | 'expired' | 'cancelled' | 'driver_cancelled' | 'completed'
+/** Where a confirmed ride stands for the passenger (slice 5b). */
+export type RidePhase = 'confirmed' | 'on_way' | 'near' | 'at_stop' | 'riding' | 'arrived' | 'no_show'
 export type MyRequest = {
   id: string
   route_id: string
@@ -213,6 +215,12 @@ export type MyRequest = {
   price_cents: number
   /** The driver is made up, so the test panel may answer. */
   simulated: boolean
+  /** Only for accepted and completed requests. */
+  phase: RidePhase | null
+  /** Estimated arrival at the boarding stop (on_way, near) or the alighting stop (riding). */
+  eta: string | null
+  /** After the ride: false when the driver marked a no-show. */
+  rode: boolean | null
 }
 
 export async function requestRide(r: Ride, date: string): Promise<string> {
@@ -363,5 +371,11 @@ export async function finishRide(routeId: string, date: string, noShow: string[]
 /** Test panel: a made-up passenger with a confirmed seat on today's ride. Changes real data. */
 export async function simTodayPassenger() {
   const { error } = await supabase.rpc('sim_today_passenger')
+  if (error) fail(error)
+}
+
+/** Test panel "Simuliraj vožnju": the made-up driver drives my confirmed ride. Changes real data. */
+export async function simRideStep(id: string, step: 'start' | 'next' | 'finish') {
+  const { error } = await supabase.rpc('sim_ride_step', { request_id: id, step })
   if (error) fail(error)
 }

@@ -112,3 +112,13 @@ button.card:focus-visible{outline:2px solid var(--btn);outline-offset:2px}
 .big{font-family:var(--disp);font-size:22px;font-weight:700;line-height:1.2}
 .btn.small{height:44px;margin-top:0;font-size:15px}
 .navbtn{display:grid;place-items:center;text-decoration:none}
+/* Slice 5b: ride timeline (prototype .tl) */
+.tl{display:flex;flex-direction:column}
+.tl div{display:flex;gap:12px;align-items:flex-start;padding-bottom:14px;position:relative;color:var(--ink3);font-size:14px}
+.tl div::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--line);flex:none;margin-top:4px;background:var(--phone);z-index:1}
+.tl div::after{content:"";position:absolute;left:5px;top:18px;bottom:-4px;width:2px;background:var(--line)}
+.tl div:last-child::after{display:none}
+.tl div.done{color:var(--ink)}
+.tl div.done::before{background:var(--btn);border-color:var(--btn)}
+.tl div.now{color:var(--ink);font-weight:700}
+.tl div.now::before{background:var(--signal);border-color:var(--btn)}

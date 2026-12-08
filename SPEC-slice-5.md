@@ -126,7 +126,7 @@ Vožnja (ruta i datum) ima tijek koji pokreće vozač:
   - "Dalje u vremenu": sljedeći korak: stiže, na točki, krećem dalje, stigli ste
   - "Vozač završava vožnju"
 - Radi i za potvrđenu vožnju na drugi datum, ne samo danas. Tako se može probati u bilo koje doba dana, jer su izmišljene vožnje ujutro. Pravi vozač (Marko) i dalje može krenuti samo na dan vožnje.
-- "Stiže" se simulira pomicanjem vremena polaska unatrag, tako da procjena padne na 2 minute.
+- Simulirana vožnja (`ride_runs.sim`) ne čeka planirano vrijeme: procjena je samo iz događaja. Kreni stavlja dolazak za 6 min, "Dalje u vremenu" pomiče vrijeme tako da procjena padne na 2 min, a kasnije da prođe vrijeme do iskrcaja.
 
 ## Baza
 - **Tablica `ride_runs(route_id, ride_date, started_at, at_seq, at_time, departed, finished_at)`:** jedan red po vožnji koja je krenula. Zatvorena je za API.

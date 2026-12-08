@@ -192,13 +192,13 @@ describe('the passenger cancels or reads the answer', () => {
     expect(await status(id)).toBe('pending')
   })
 
-  it('only my own request can be cancelled, and not after the ride has left', async () => {
+  // Slice 5b replaced "until the boarding time" with "until the driver is at my stop":
+  // tests/ride_passenger.test.ts.
+  it('only my own request can be cancelled, and not once it is answered no', async () => {
     const id = await request(M, 'r13', MON)
     await expect(as(db, B, `select cancel_request($1)`, [id])).rejects.toThrow('Zahtjev nije tvoj.')
     await sim(M, id, 'decline')
     await expect(as(db, M, `select cancel_request($1)`, [id])).rejects.toThrow('Taj zahtjev se više ne može otkazati.')
-    await db.exec(`update ride_requests set status = 'accepted', ride_date = (now() at time zone 'Europe/Zagreb')::date, board_min = 0`)
-    await expect(as(db, M, `select cancel_request($1)`, [id])).rejects.toThrow('Vožnja je već krenula.')
   })
 
   it('an answer is shown until it is marked as seen', async () => {

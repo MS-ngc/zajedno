@@ -31,7 +31,8 @@ try {
         public.my_requests, public.cancel_request, public.mark_seen, public.sim_driver_decide, public.route_requests,
         public.decide_request, public.sim_passenger_request, public.sim_expire, public.cancel_passengers, public.complete_run,
         public.close_old_runs, public.run_in_progress, public.my_route, public.my_run, public.today_rides, public.ride_view,
-        public.start_ride, public.arrive_at_stop, public.depart_stop, public.finish_ride, public.sim_today_passenger cascade;
+        public.start_ride, public.arrive_at_stop, public.depart_stop, public.finish_ride, public.sim_today_passenger, public.ride_settings,
+        public.ride_phase, public.sim_ride_step cascade;
       drop table if exists public.ride_runs, public.ride_requests, public.route_cancellations, public.route_stops, public.routes, public.profiles, public.addresses cascade;`)
   }
   const dir = join(root, 'supabase', 'migrations')
